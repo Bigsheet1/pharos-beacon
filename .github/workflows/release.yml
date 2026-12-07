@@ -1,0 +1,43 @@
+# Otomatis bikin GitHub Release + pharos-beacon.zip setiap ada tag versi baru (mis. v1.1.0).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  # Jalankan manual dari tab Actions untuk tag yang sudah ada (zip dibangun dari branch yang dipilih).
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag yang mau dirilis, mis. v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build pharos-beacon.zip (format upload skill claude.ai)
+        run: |
+          cd skills
+          zip -r ../pharos-beacon.zip pharos-beacon -x '*/__pycache__/*' '*.pyc'
+          cd ..
+          unzip -l pharos-beacon.zip | tail -1
+
+      - name: Buat / perbarui release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" pharos-beacon.zip --clobber
+          else
+            gh release create "$TAG" pharos-beacon.zip \
+              --title "Pharos Beacon $TAG" \
+              --notes-file .github/release-notes.md \
+              --latest
+          fi

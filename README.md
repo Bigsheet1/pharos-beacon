@@ -240,4 +240,20 @@ Detail teknis tiap versi ada di bagian *Riwayat versi* pada [`SKILL.md`](skills/
 
 ---
 
+## Untuk Maintainer: Merilis Versi Baru
+
+Release dan `pharos-beacon.zip` dibuat **otomatis** oleh GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)) setiap ada tag versi baru.
+
+1. Ubah isi skill di `skills/pharos-beacon/`.
+2. Naikkan nomor versi di **tiga tempat**: `.claude-plugin/plugin.json` (`version`), `skills/pharos-beacon/SKILL.md` (`version` + riwayat), dan README ini (**Versi terbaru** + tabel **Riwayat Versi**).
+3. Commit, push, lalu buat dan push tag-nya:
+   ```bash
+   git tag v1.1.0
+   git push origin main --tags
+   ```
+4. Dalam 1–2 menit, release baru lengkap dengan `pharos-beacon.zip` muncul di halaman **Releases**. Progresnya bisa dilihat di tab **Actions**.
+5. Umumkan ke tim: pengguna Claude Code cukup `/plugin marketplace update pharos`, pengguna Chat download zip baru dari Releases.
+
+---
+
 **Maintainer:** [@Bigsheet1](https://github.com/Bigsheet1) · **Kontak:** Pharos Marketing Software - UI/UX Designer
