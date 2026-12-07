@@ -1,0 +1,13 @@
+{
+  "name": "pharos",
+  "owner": {
+    "name": "Pharos Product Team"
+  },
+  "plugins": [
+    {
+      "name": "pharos-beacon",
+      "source": "./",
+      "description": "Mockup/prototype HTML halaman Exodus dengan design system Pharos."
+    }
+  ]
+}

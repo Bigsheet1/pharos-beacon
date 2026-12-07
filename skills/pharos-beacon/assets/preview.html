@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{TITLE}} | Pratinjau Exodus</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" />
+<style>
+  :root { color-scheme: light; --bg:#eef1f5; --line:#dee2e6; --ink:#212529; --muted:#6b7280; --blue:#0d4a8b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px;
+    background: #fff; border-bottom: 1px solid var(--line); }
+  .title { font-weight: 700; font-size: 15px; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .title small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+  .seg { display: inline-flex; padding: 3px; border-radius: 8px; background: #f1f3f5; gap: 2px; }
+  .seg button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600;
+    color: var(--muted); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--blue); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .pages { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; max-width: 220px; }
+  .open { font-size: 13px; font-weight: 600; color: var(--blue); text-decoration: none; white-space: nowrap; }
+  .stage { flex: 1; min-height: 0; overflow: auto; padding: 20px; display: flex; gap: 24px; justify-content: safe center !important;
+    justify-content: center; align-items: flex-start; }
+  .dev { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
+  .dev .label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .screen { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+  .screen iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
+  .phone .screen { box-sizing: content-box; border: 10px solid #1f2328; border-radius: 36px; }
+  .stage.stack { flex-direction: column; align-items: safe center; justify-content: flex-start !important; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="title">{{TITLE}}<small>Prototype Exodus · pratinjau desktop &amp; mobile</small></div>
+  <div class="seg" role="group" aria-label="Tampilan">
+    <button type="button" data-mode="desktop">Desktop</button>
+    <button type="button" data-mode="mobile">Mobile</button>
+    <button type="button" data-mode="both">Keduanya</button>
+  </div>
+  <select class="pages" id="pages" aria-label="Halaman"></select>
+  <a class="open" id="open" href="app/index.html" target="_blank" rel="noopener">Buka halaman penuh ↗</a>
+</div>
+<div class="stage" id="stage">
+  <div class="dev desktop" id="desk"><div class="label">Desktop · {{DW}} px</div><div class="screen"><iframe title="Desktop" data-w="{{DW}}" data-h="900"></iframe></div></div>
+  <div class="dev phone" id="mob"><div class="label">Mobile · {{MW}} px</div><div class="screen"><iframe title="Mobile" data-w="{{MW}}" data-h="{{MH}}"></iframe></div></div>
+</div>
+<script>
+(function () {
+  var stage = document.getElementById('stage'), openA = document.getElementById('open');
+  var desk = document.getElementById('desk'), mob = document.getElementById('mob');
+  var frames = [desk.querySelector('iframe'), mob.querySelector('iframe')];
+  var mode = 'desktop', page = 'index.html';
+  var PAGES = {{PAGES}}, sel = document.getElementById('pages');
+  PAGES.forEach(function (p) { var o = document.createElement('option'); o.value = p.f; o.textContent = p.t + ' (' + p.f + ')'; sel.appendChild(o); });
+  sel.addEventListener('change', function () { page = sel.value; frames.forEach(function (g) { if (!g.closest('[hidden]')) g.src = 'app/' + page; }); sync(); });
+  function store(k, v) { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) { v = null; } return v; }
+  // Hash: #mobile/detail-X.html
+  var h = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (/^(desktop|mobile|both)$/.test(h[0])) mode = h[0]; else mode = store('exo-preview-mode') || 'desktop';
+  if (/^[\w-]+\.html$/.test(h[1] || '')) page = h[1];
+
+  function pageOf(f) { try { var p = f.contentWindow.location.pathname; return p.slice(p.lastIndexOf('/') + 1) || 'index.html'; } catch (e) { return null; } }
+  function sync() {
+    try { history.replaceState(null, '', '#' + mode + '/' + page); } catch (e) {}
+    openA.href = 'app/' + page;
+    if (sel.value !== page) sel.value = page;
+  }
+  function fit() {
+    var wide = mode === 'both' && stage.clientWidth >= 1000;
+    stage.classList.toggle('stack', mode === 'both' && !wide);
+    var availW = stage.clientWidth - 40, availH = stage.clientHeight - 60;
+    frames.forEach(function (f) {
+      var w = +f.dataset.w, isPhone = f === frames[1], h, s;
+      if (isPhone) { h = +f.dataset.h; s = 1; } // ukuran asli: garis 1px tidak hilang karena diperkecil
+      else {
+        var room = mode === 'both' && wide ? availW - (+frames[1].dataset.w + 20) - 24 : availW;
+        s = Math.min(1, room / w);
+        h = Math.max(600, Math.round((mode === 'both' && !wide ? 640 : availH) / s));
+      }
+      f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = 'scale(' + s + ')';
+      f.parentNode.style.width = Math.round(w * s) + 'px'; f.parentNode.style.height = Math.round(h * s) + 'px';
+    });
+  }
+  function setMode(m) {
+    mode = m; store('exo-preview-mode', m);
+    document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === m); });
+    desk.hidden = m === 'mobile'; mob.hidden = m === 'desktop';
+    frames.forEach(function (f) { if (!f.closest('[hidden]') && pageOf(f) !== page) f.src = 'app/' + page; });
+    sync(); fit();
+  }
+  // Navigasi di satu layar ikut membuka halaman yang sama di layar lain
+  frames.forEach(function (f) {
+    f.addEventListener('load', function () {
+      var p = pageOf(f); if (!p || p === page) return;
+      page = p; sync();
+      frames.forEach(function (g) { if (g !== f && !g.closest('[hidden]') && pageOf(g) !== page) g.src = 'app/' + page; });
+    });
+  });
+  document.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+  window.addEventListener('resize', fit);
+  setMode(mode);
+})();
+</script>
+</body>
+</html>
