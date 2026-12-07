@@ -1,41 +1,56 @@
 # Pharos Beacon
 
-Skill Claude Code untuk membuat **mockup/prototype HTML halaman Exodus** (aplikasi sales Pharos) yang tampilannya identik dengan aplikasi aslinya — memakai design system baru (Mantine + tema Pharos).
+Skill Claude untuk membuat **mockup/prototype halaman Exodus** (aplikasi sales Pharos) yang tampilannya identik dengan aplikasi aslinya, memakai design system baru (Mantine + tema Pharos).
 
-Cocok untuk: list, form, detail, dashboard, modal, drawer filter, sampai memvisualkan user story — untuk modul seperti entertainment, outlet, produk, customer, karyawan, sales target, DPL/DPF, klaim, dan approval SM/NSM.
+Cocok untuk: list, form, detail, dashboard, modal, drawer filter, sampai memvisualkan user story, untuk modul seperti entertainment, outlet, produk, customer, karyawan, sales target, DPL/DPF, klaim, dan approval SM/NSM.
 
 > ⚠️ **Internal only.** Repo ini private dan berisi design internal Exodus. Jangan bagikan file skill atau hasil mockup ke luar tim.
+
+**Versi terbaru: `v1.0.0`** · [Riwayat versi](#riwayat-versi)
 
 ---
 
 ## Daftar Isi
 
-1. [Persiapan](#1-persiapan)
-2. [Install (cukup sekali)](#2-install-cukup-sekali)
-3. [Cara Pakai](#3-cara-pakai)
-4. [Update ke Versi Terbaru](#4-update-ke-versi-terbaru)
-5. [Troubleshooting](#5-troubleshooting)
-6. [Uninstall](#6-uninstall)
+1. [Pilih Jalur Install](#1-pilih-jalur-install)
+2. [Jalur A: Claude Code](#2-jalur-a-claude-code)
+3. [Jalur B: Chat Claude (claude.ai)](#3-jalur-b-chat-claude-claudeai)
+4. [Cara Pakai](#4-cara-pakai)
+5. [Cek Versi yang Terpasang](#5-cek-versi-yang-terpasang)
+6. [Troubleshooting](#6-troubleshooting)
+7. [FAQ](#7-faq)
+8. [Riwayat Versi](#riwayat-versi)
 
 ---
 
-## 1. Persiapan
+## 1. Pilih Jalur Install
 
-Pastikan tiga hal ini sudah siap:
+Skill ini bisa dipakai di dua tempat. Pilih salah satu sesuai yang kamu pakai sehari-hari:
+
+| | **Jalur A: Claude Code** (disarankan) | **Jalur B: Chat Claude** |
+|---|---|---|
+| Dipakai di | Tab **Code** di aplikasi Claude desktop, terminal (`claude`), VS Code / JetBrains | Tab **Chat** di aplikasi Claude desktop, atau website claude.ai |
+| Cara install | Perintah `/plugin`, langsung dari repo ini | Download zip, lalu upload di Settings |
+| Cara update | Satu perintah | Download dan upload ulang zip-nya |
+| Butuh Git | Ya | Tidak |
+
+> Tidak yakin? Kalau kamu biasa chat dengan Claude lewat website atau tab Chat, pilih **Jalur B**.
+
+---
+
+## 2. Jalur A: Claude Code
+
+### Persiapan
 
 | Kebutuhan | Cara cek / dapatkan |
 |---|---|
 | **Claude Code** | Aplikasi Claude desktop (tab **Code**) atau CLI. Cek di terminal: `claude --version` |
 | **Git** | Cek di terminal: `git --version`. Kalau belum ada, install [Git for Windows](https://git-scm.com/download/win) / `brew install git` (Mac) |
-| **Akses ke repo ini** | Minta ke maintainer untuk ditambahkan ke repo GitHub ini |
+| **Akses ke repo ini** | Minta ke maintainer untuk ditambahkan ke repo, lalu cek email dan klik **Accept invitation** |
 
-> 📩 Setelah ditambahkan, cek email dan klik **Accept invitation**. Tanpa ini akses belum aktif.
+### Install (cukup sekali)
 
----
-
-## 2. Install (cukup sekali)
-
-### Langkah 1 — Pastikan Git bisa login ke repo
+**Langkah 1: Pastikan Git bisa login ke repo**
 
 Buka terminal (PowerShell / Terminal), lalu coba clone repo ini sekali:
 
@@ -43,11 +58,11 @@ Buka terminal (PowerShell / Terminal), lalu coba clone repo ini sekali:
 git clone https://github.com/Bigsheet1/pharos-beacon.git
 ```
 
-- Jika muncul jendela browser untuk login → login dengan akun GitHub kamu. Kredensial akan tersimpan otomatis.
-- Jika clone **berhasil**, berarti akses kamu sudah benar. Folder hasil clone ini boleh langsung dihapus.
-- Jika **gagal**, lihat bagian [Troubleshooting](#5-troubleshooting).
+- Kalau muncul jendela browser untuk login, login dengan akun GitHub kamu. Kredensialnya akan tersimpan otomatis.
+- Kalau clone **berhasil**, akses kamu sudah benar dan folder hasil clone boleh dihapus.
+- Kalau **gagal**, lihat bagian [Troubleshooting](#6-troubleshooting).
 
-### Langkah 2 — Daftarkan marketplace Pharos
+**Langkah 2: Daftarkan marketplace Pharos**
 
 Buka Claude Code, lalu ketik:
 
@@ -55,42 +70,84 @@ Buka Claude Code, lalu ketik:
 /plugin marketplace add https://github.com/Bigsheet1/pharos-beacon.git
 ```
 
-### Langkah 3 — Install skill
+**Langkah 3: Install skill**
 
 ```
 /plugin install pharos-beacon@pharos
 ```
 
-### Langkah 4 — Restart Claude Code
+**Langkah 4: Restart Claude Code**
 
 Tutup lalu buka lagi Claude Code supaya skill terbaca.
 
-### Langkah 5 — Cek apakah berhasil
+**Langkah 5: Cek apakah berhasil**
 
-Ketik `/plugin` → pastikan **pharos-beacon** muncul di daftar plugin yang terpasang.
+Ketik `/plugin`, lalu pastikan **pharos-beacon** muncul di daftar plugin yang terpasang.
 
-> 💡 **Pakai aplikasi desktop?** Kalau perintah `/plugin` tidak tersedia di tab Code, jalankan Langkah 2–3 lewat terminal: ketik `claude`, lalu masukkan perintahnya di sana. Setelah terpasang, skill juga bisa dipakai dari aplikasi desktop.
+> 💡 **Pakai aplikasi desktop?** Kalau perintah `/plugin` tidak tersedia di tab Code, jalankan Langkah 2–3 lewat terminal: ketik `claude`, lalu masukkan perintahnya di sana.
+
+### Update
+
+Kalau ada pengumuman versi baru:
+
+```
+/plugin marketplace update pharos
+```
+
+Lalu restart Claude Code.
+
+### Uninstall
+
+```
+/plugin uninstall pharos-beacon@pharos
+```
 
 ---
 
-## 3. Cara Pakai
+## 3. Jalur B: Chat Claude (claude.ai)
 
-Ada dua cara memanggil skill ini.
+### Persiapan
 
-### Cara A — Panggil langsung
+- Akses ke repo ini (minta ke maintainer, lalu **Accept invitation** dari email).
+- Di Claude, buka **Settings → Capabilities** dan pastikan **Code execution and file creation** aktif. Skill ini menjalankan script untuk merakit mockup.
 
-Ketik `/pharos-beacon` diikuti permintaanmu:
+### Install
 
-```
-/pharos-beacon buatkan mockup halaman list outlet dengan filter area dan status
-```
+1. Buka halaman **[Releases](https://github.com/Bigsheet1/pharos-beacon/releases)** repo ini.
+2. Di versi terbaru, download file **`pharos-beacon.zip`**.
+   > ⚠️ Jangan pakai tombol hijau **Code → Download ZIP**. Isinya seluruh repo, bukan format yang bisa di-upload sebagai skill.
+3. Di Claude, buka **Settings → Capabilities → Skills**, lalu **Upload skill** dan pilih `pharos-beacon.zip`.
+4. Pastikan **pharos-beacon** muncul di daftar skill dan dalam keadaan aktif.
 
-### Cara B — Minta seperti biasa
+### Update
+
+1. Hapus skill **pharos-beacon** yang lama di **Settings → Capabilities → Skills**.
+2. Download `pharos-beacon.zip` versi terbaru dari **Releases**, lalu upload lagi.
+
+### Uninstall
+
+Hapus **pharos-beacon** di **Settings → Capabilities → Skills**.
+
+---
+
+## 4. Cara Pakai
+
+Ada dua cara memanggil skill ini, dan keduanya berlaku untuk Jalur A maupun B.
+
+### Cara 1: Minta seperti biasa
 
 Cukup minta dengan bahasa biasa. Claude akan otomatis memakai skill ini kalau permintaanmu menyangkut halaman Exodus:
 
 ```
 tolong bikinin mockup form tambah customer di Exodus
+```
+
+### Cara 2: Panggil langsung (khusus Claude Code)
+
+Ketik `/pharos-beacon` diikuti permintaanmu:
+
+```
+/pharos-beacon buatkan mockup halaman list outlet dengan filter area dan status
 ```
 
 ### Contoh prompt
@@ -104,58 +161,83 @@ tolong bikinin mockup form tambah customer di Exodus
 | Modal / drawer | `Drawer filter untuk list produk: kategori, brand, status aktif.` |
 | Approval flow | `Mockup halaman approval SM untuk DPL, dengan tombol Approve / Reject dan kolom alasan.` |
 | Dari user story | `Visualkan user story ini: "Sebagai NSM, saya ingin melihat daftar klaim yang menunggu approval agar bisa memprosesnya cepat."` |
+| Dari screenshot lama | Lampirkan screenshot halaman Exodus versi lama, lalu: `Buatkan versi design system baru dari halaman ini.` |
 
 ### Tips supaya hasilnya lebih pas
 
-- **Sebut modulnya** — outlet, customer, sales target, DPL/DPF, klaim, dll.
-- **Sebut jenis halamannya** — list, form, detail, dashboard, modal, drawer.
-- **Sebut field / kolom yang dibutuhkan** — makin spesifik, makin mendekati kebutuhan.
-- **Sebut state-nya kalau perlu** — misalnya kondisi kosong (empty state), error validasi, atau data banyak.
-- **Revisi bertahap** — setelah mockup jadi, minta perubahan kecil: *"tambahkan kolom area"*, *"pindahkan tombol export ke kanan atas"*.
+- **Sebut modulnya:** outlet, customer, sales target, DPL/DPF, klaim, dll.
+- **Sebut jenis halamannya:** list, form, detail, dashboard, modal, drawer.
+- **Sebut field atau kolom yang dibutuhkan.** Makin spesifik, makin mendekati kebutuhan.
+- **Sebut state-nya kalau perlu,** misalnya kondisi kosong (empty state), error validasi, atau data banyak.
+- **Kalau minta usulan perubahan,** bilang saja *"ini usulan"*. Claude akan menandai bagian mana yang berbeda dari layout Exodus yang sudah berjalan.
+- **Revisi bertahap.** Setelah mockup jadi, minta perubahan kecil: *"tambahkan kolom area"*, *"pindahkan tombol export ke kanan atas"*.
 
 ### Hasilnya
 
 Satu permintaan menghasilkan **satu prototype multi-halaman** (misalnya list → detail per baris → form), lengkap dengan pratinjau **Desktop (1440 px) / Mobile (390 px) / Keduanya**.
 
 - Kalau fitur artifact aktif, Claude akan memberi **link artifact** yang bisa langsung dibuka dan dibagikan ke tim.
-- Kalau tidak, hasilnya berupa **file HTML** di folder kerja — buka di browser; link antarhalaman tetap jalan selama file-nya di folder yang sama.
+- Kalau tidak, hasilnya berupa **file HTML** di folder kerja. Buka di browser; link antarhalaman tetap jalan selama file-nya di folder yang sama.
+
+> Mockup ini untuk **Exodus web** (desktop dan tampilan web di HP). Untuk desain aplikasi mobile native, tampilan Mobile-nya adalah versi web responsif.
 
 ---
 
-## 4. Update ke Versi Terbaru
+## 5. Cek Versi yang Terpasang
 
-Kalau maintainer mengumumkan versi baru, jalankan:
+Bandingkan versi yang kamu pakai dengan **Versi terbaru** di bagian atas README ini.
 
-```
-/plugin marketplace update pharos
-```
+| Jalur | Cara cek |
+|---|---|
+| **A: Claude Code** | Ketik `/plugin`, lalu lihat versi di samping **pharos-beacon** pada daftar plugin terpasang |
+| **B: Chat Claude** | Cek nama file zip yang terakhir kamu download dari Releases, atau tanyakan ke Claude: `skill pharos-beacon versi berapa?` |
 
-Lalu restart Claude Code.
-
-> Nama skill **tidak berubah** walaupun versinya naik — tetap `/pharos-beacon`. Riwayat perubahan bisa dilihat di tab **Tags / Releases** repo ini.
+Kalau versimu lebih lama, ikuti langkah **Update** di jalur masing-masing.
 
 ---
 
-## 5. Troubleshooting
+## 6. Troubleshooting
 
 | Masalah | Kemungkinan penyebab | Solusi |
 |---|---|---|
-| `authentication failed`, `403`, atau `repository not found` | Belum punya akses / belum login Git | Pastikan sudah ditambahkan ke repo (dan sudah **Accept** undangan di GitHub), lalu ulangi [Langkah 1](#langkah-1--pastikan-git-bisa-login-ke-repo) |
-| Skill tidak muncul setelah install | Claude Code belum di-restart | Restart Claude Code, lalu cek lagi lewat `/plugin` |
+| `authentication failed`, `403`, atau `repository not found` | Belum punya akses atau belum login Git | Pastikan sudah **Accept** undangan repo, lalu ulangi [Langkah 1](#install-cukup-sekali) |
+| Halaman Releases atau repo menampilkan **404** | Belum punya akses ke repo atau belum login GitHub | Login ke GitHub dan pastikan undangan sudah di-**Accept** |
+| Skill tidak muncul setelah install (Jalur A) | Claude Code belum di-restart | Restart Claude Code, lalu cek lagi lewat `/plugin` |
 | `/plugin` tidak dikenali | Versi Claude Code lama, atau dijalankan dari aplikasi desktop | Update Claude Code, atau jalankan dari terminal dengan `claude` |
-| Hasil mockup masih tampilan lama | Skill belum di-update | Jalankan `/plugin marketplace update pharos`, lalu restart |
-| Claude tidak memakai skill saat diminta biasa | Permintaan kurang jelas menyebut Exodus | Panggil langsung dengan `/pharos-beacon ...` |
+| Upload zip gagal (Jalur B) | Yang di-upload hasil **Code → Download ZIP** | Download `pharos-beacon.zip` dari halaman **Releases** |
+| Skill terpasang tapi tidak bisa membuat mockup (Jalur B) | **Code execution** belum aktif | Aktifkan di **Settings → Capabilities** |
+| Hasil mockup masih tampilan lama | Skill belum di-update | Ikuti langkah **Update** di jalur masing-masing |
+| Ada dua skill mirip (`pharos-beacon` dan `pharos-beacon-v1` / `exodus-prototype`) | Versi lama hasil upload zip masih terpasang | Hapus versi lama di **Settings → Capabilities → Skills** |
+| Claude tidak memakai skill saat diminta biasa | Permintaan kurang jelas menyebut Exodus | Sebut "Exodus" di permintaan, atau panggil langsung dengan `/pharos-beacon ...` |
 
-Masih bermasalah? Hubungi maintainer skill ini.
-
----
-
-## 6. Uninstall
-
-```
-/plugin uninstall pharos-beacon@pharos
-```
+Masih bermasalah? Hubungi maintainer (lihat bagian bawah).
 
 ---
 
-**Maintainer:** _<nama maintainer>_ · **Kontak:** _<channel Discord / Slack tim>_
+## 7. FAQ
+
+**Apa itu skill?**
+Skill adalah paket instruksi, template, dan script yang mengajari Claude cara mengerjakan tugas tertentu. Dalam hal ini, tugasnya merakit mockup Exodus dari komponen aslinya, jadi hasilnya konsisten dan tidak dikarang ulang setiap kali.
+
+**Apakah saya perlu bisa coding?**
+Tidak. Cukup jelaskan halaman yang kamu butuhkan dengan bahasa biasa. Script di dalam skill dijalankan oleh Claude, bukan oleh kamu.
+
+**Data di mockup itu data asli?**
+Bukan. Claude membuat data contoh fiktif yang realistis (nama, NIP, Ref ID, nominal Rupiah). Jangan memasukkan data customer atau karyawan asli ke prompt.
+
+**Apakah saya boleh mengubah isi skill?**
+Untuk usulan perubahan, hubungi maintainer supaya semua anggota tim tetap memakai versi yang sama.
+
+---
+
+## Riwayat Versi
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| **v1.0.0** | 4 Des 2026 | Rilis pertama Pharos Beacon (penerus `exodus-prototype`). Pratinjau Desktop / Mobile / Keduanya, resep layout per menu dari kode exodus-fe, pola mobile asli (toolbar HP, DataCard, bar bawah, BulkActionBar, bottom sheet), pengecekan tampilan otomatis di 3 lebar layar. |
+
+Detail teknis tiap versi ada di bagian *Riwayat versi* pada [`SKILL.md`](skills/pharos-beacon/SKILL.md).
+
+---
+
+**Maintainer:** [@Bigsheet1](https://github.com/Bigsheet1) · **Kontak:** _<channel Discord / Slack tim>_
