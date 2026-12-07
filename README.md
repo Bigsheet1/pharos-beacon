@@ -240,4 +240,4 @@ Detail teknis tiap versi ada di bagian *Riwayat versi* pada [`SKILL.md`](skills/
 
 ---
 
-**Maintainer:** [@Bigsheet1](https://github.com/Bigsheet1) · **Kontak:** _<channel Discord / Slack tim>_
+**Maintainer:** [@Bigsheet1](https://github.com/Bigsheet1) · **Kontak:** Pharos Marketing Software - UI/UX Designer
