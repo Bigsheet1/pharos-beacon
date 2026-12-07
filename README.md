@@ -40,7 +40,7 @@ Pastikan tiga hal ini sudah siap:
 Buka terminal (PowerShell / Terminal), lalu coba clone repo ini sekali:
 
 ```bash
-git clone https://github.com/<akun-github>/pharos-beacon.git
+git clone https://github.com/Bigsheet1/pharos-beacon.git
 ```
 
 - Jika muncul jendela browser untuk login → login dengan akun GitHub kamu. Kredensial akan tersimpan otomatis.
@@ -52,7 +52,7 @@ git clone https://github.com/<akun-github>/pharos-beacon.git
 Buka Claude Code, lalu ketik:
 
 ```
-/plugin marketplace add https://github.com/<akun-github>/pharos-beacon.git
+/plugin marketplace add https://github.com/Bigsheet1/pharos-beacon.git
 ```
 
 ### Langkah 3 — Install skill
