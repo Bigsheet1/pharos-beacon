@@ -15,26 +15,30 @@ Cocok untuk: list, form, detail, dashboard, modal, drawer filter, sampai memvisu
 1. [Pilih Jalur Install](#1-pilih-jalur-install)
 2. [Jalur A: Claude Code](#2-jalur-a-claude-code)
 3. [Jalur B: Chat Claude (claude.ai)](#3-jalur-b-chat-claude-claudeai)
-4. [Cara Pakai](#4-cara-pakai)
-5. [Cek Versi yang Terpasang](#5-cek-versi-yang-terpasang)
-6. [Troubleshooting](#6-troubleshooting)
-7. [FAQ](#7-faq)
-8. [Riwayat Versi](#riwayat-versi)
+4. [Jalur C: Antigravity](#4-jalur-c-antigravity)
+5. [Cara Pakai](#5-cara-pakai)
+6. [Cek Versi yang Terpasang](#6-cek-versi-yang-terpasang)
+7. [Troubleshooting](#7-troubleshooting)
+8. [FAQ](#8-faq)
+9. [Riwayat Versi](#riwayat-versi)
 
 ---
 
 ## 1. Pilih Jalur Install
 
-Skill ini bisa dipakai di dua tempat. Pilih salah satu sesuai yang kamu pakai sehari-hari:
+Skill ini bisa dipakai di tiga tempat. Pilih salah satu sesuai yang kamu pakai sehari-hari:
 
-| | **Jalur A: Claude Code** (disarankan) | **Jalur B: Chat Claude** |
-|---|---|---|
-| Dipakai di | Tab **Code** di aplikasi Claude desktop, terminal (`claude`), VS Code / JetBrains | Tab **Chat** di aplikasi Claude desktop, atau website claude.ai |
-| Cara install | Perintah `/plugin`, langsung dari repo ini | Download zip, lalu upload di Settings |
-| Cara update | Satu perintah | Download dan upload ulang zip-nya |
-| Butuh Git | Ya | Tidak |
+| | **Jalur A: Claude Code** (disarankan) | **Jalur B: Chat Claude** | **Jalur C: Antigravity** (beta) |
+|---|---|---|---|
+| Dipakai di | Tab **Code** di aplikasi Claude desktop, terminal (`claude`), VS Code / JetBrains | Tab **Chat** di aplikasi Claude desktop, atau website claude.ai | Google Antigravity |
+| Cara install | Perintah `/plugin`, langsung dari repo ini | Download zip, lalu upload di Settings | Perintah `agy plugin install`, langsung dari repo ini |
+| Cara update | Satu perintah | Download dan upload ulang zip-nya | Jalankan ulang perintah install |
+| Butuh Git | Ya | Tidak | Ya |
+| Pratinjau Desktop/Mobile dalam satu link | ✅ | ✅ | ❌ (hasil berupa file HTML) |
 
 > Tidak yakin? Kalau kamu biasa chat dengan Claude lewat website atau tab Chat, pilih **Jalur B**.
+>
+> **Jalur C masih beta:** skill ini dirancang untuk Claude. Di Antigravity, hasilnya berupa file HTML biasa (tanpa link artifact) dan belum dites menyeluruh. Laporkan ke maintainer kalau ada yang tidak jalan.
 
 ---
 
@@ -46,6 +50,8 @@ Skill ini bisa dipakai di dua tempat. Pilih salah satu sesuai yang kamu pakai se
 |---|---|
 | **Claude Code** | Aplikasi Claude desktop (tab **Code**) atau CLI. Cek di terminal: `claude --version` |
 | **Git** | Cek di terminal: `git --version`. Kalau belum ada, install [Git for Windows](https://git-scm.com/download/win) / `brew install git` (Mac) |
+| **Python 3** | Cek di terminal: `python --version`. Skill memakai script Python untuk merakit mockup. Kalau belum ada, install dari [python.org](https://www.python.org/downloads/) |
+| **Playwright** (opsional) | Untuk pengecekan tampilan otomatis di 3 lebar layar: `pip install playwright` lalu `playwright install chromium`. Tanpa ini mockup tetap jadi, hanya tidak dicek otomatis |
 | **Akses ke repo ini** | Minta ke maintainer untuk ditambahkan ke repo, lalu cek email dan klik **Accept invitation** |
 
 ### Install (cukup sekali)
@@ -60,7 +66,7 @@ git clone https://github.com/Bigsheet1/pharos-beacon.git
 
 - Kalau muncul jendela browser untuk login, login dengan akun GitHub kamu. Kredensialnya akan tersimpan otomatis.
 - Kalau clone **berhasil**, akses kamu sudah benar dan folder hasil clone boleh dihapus.
-- Kalau **gagal**, lihat bagian [Troubleshooting](#6-troubleshooting).
+- Kalau **gagal**, lihat bagian [Troubleshooting](#7-troubleshooting).
 
 **Langkah 2: Daftarkan marketplace Pharos**
 
@@ -130,9 +136,64 @@ Hapus **pharos-beacon** di **Settings → Capabilities → Skills**.
 
 ---
 
-## 4. Cara Pakai
+## 4. Jalur C: Antigravity
 
-Ada dua cara memanggil skill ini, dan keduanya berlaku untuk Jalur A maupun B.
+> 🧪 **Beta.** Hasilnya berupa file HTML per halaman, bukan link pratinjau seperti di Claude. Lihat [Hasilnya](#hasilnya).
+
+### Persiapan
+
+| Kebutuhan | Cara cek / dapatkan |
+|---|---|
+| **Antigravity + perintah `agy`** | Cek di terminal: `agy --version` |
+| **Git** | Cek di terminal: `git --version`. Kalau belum ada, install [Git for Windows](https://git-scm.com/download/win) / `brew install git` (Mac) |
+| **Python 3** | Cek di terminal: `python --version`. Kalau belum ada, install dari [python.org](https://www.python.org/downloads/) |
+| **Playwright** (opsional) | `pip install playwright` lalu `playwright install chromium`, untuk pengecekan tampilan otomatis |
+| **Akses ke repo ini** | Minta ke maintainer untuk ditambahkan ke repo, lalu cek email dan klik **Accept invitation** |
+
+### Install
+
+**Langkah 1: Pastikan Git bisa login ke repo**
+
+Sama seperti Jalur A: coba clone repo ini sekali di terminal. Kalau berhasil, folder hasil clone boleh dihapus.
+
+```bash
+git clone https://github.com/Bigsheet1/pharos-beacon.git
+```
+
+**Langkah 2: Install plugin**
+
+```bash
+agy plugin install https://github.com/Bigsheet1/pharos-beacon
+```
+
+**Langkah 3: Mulai sesi baru**
+
+Skill dibaca saat sesi dimulai, jadi buka sesi atau percakapan baru di Antigravity.
+
+Plugin tersimpan di folder `~/.gemini/config/plugins/pharos-beacon/`.
+
+### Update
+
+Antigravity tidak punya perintah update. Jalankan ulang perintah install; repo akan di-clone ulang dan menggantikan versi lama:
+
+```bash
+agy plugin install https://github.com/Bigsheet1/pharos-beacon
+```
+
+Lalu mulai sesi baru.
+
+### Nonaktifkan / Uninstall
+
+```bash
+agy plugin disable pharos-beacon     # matikan sementara
+agy plugin uninstall pharos-beacon   # hapus
+```
+
+---
+
+## 5. Cara Pakai
+
+Ada dua cara memanggil skill ini, berlaku untuk semua jalur.
 
 ### Cara 1: Minta seperti biasa
 
@@ -176,14 +237,14 @@ Ketik `/pharos-beacon` diikuti permintaanmu:
 
 Satu permintaan menghasilkan **satu prototype multi-halaman** (misalnya list → detail per baris → form), lengkap dengan pratinjau **Desktop (1440 px) / Mobile (390 px) / Keduanya**.
 
-- Kalau fitur artifact aktif, Claude akan memberi **link artifact** yang bisa langsung dibuka dan dibagikan ke tim.
-- Kalau tidak, hasilnya berupa **file HTML** di folder kerja. Buka di browser; link antarhalaman tetap jalan selama file-nya di folder yang sama.
+- **Jalur A & B:** kalau fitur artifact aktif, Claude akan memberi **link artifact** yang bisa langsung dibuka dan dibagikan ke tim.
+- **Jalur C (Antigravity), atau kalau artifact tidak aktif:** hasilnya berupa **file HTML** di folder kerja. Buka di browser; link antarhalaman tetap jalan selama file-nya di folder yang sama.
 
 > Mockup ini untuk **Exodus web** (desktop dan tampilan web di HP). Untuk desain aplikasi mobile native, tampilan Mobile-nya adalah versi web responsif.
 
 ---
 
-## 5. Cek Versi yang Terpasang
+## 6. Cek Versi yang Terpasang
 
 Bandingkan versi yang kamu pakai dengan **Versi terbaru** di bagian atas README ini.
 
@@ -191,12 +252,13 @@ Bandingkan versi yang kamu pakai dengan **Versi terbaru** di bagian atas README 
 |---|---|
 | **A: Claude Code** | Ketik `/plugin`, lalu lihat versi di samping **pharos-beacon** pada daftar plugin terpasang |
 | **B: Chat Claude** | Cek nama file zip yang terakhir kamu download dari Releases, atau tanyakan ke Claude: `skill pharos-beacon versi berapa?` |
+| **C: Antigravity** | Buka `~/.gemini/config/plugins/pharos-beacon/skills/pharos-beacon/SKILL.md`, lihat baris `version` di bagian atas |
 
 Kalau versimu lebih lama, ikuti langkah **Update** di jalur masing-masing.
 
 ---
 
-## 6. Troubleshooting
+## 7. Troubleshooting
 
 | Masalah | Kemungkinan penyebab | Solusi |
 |---|---|---|
@@ -208,13 +270,16 @@ Kalau versimu lebih lama, ikuti langkah **Update** di jalur masing-masing.
 | Skill terpasang tapi tidak bisa membuat mockup (Jalur B) | **Code execution** belum aktif | Aktifkan di **Settings → Capabilities** |
 | Hasil mockup masih tampilan lama | Skill belum di-update | Ikuti langkah **Update** di jalur masing-masing |
 | Ada dua skill mirip (`pharos-beacon` dan `pharos-beacon-v1` / `exodus-prototype`) | Versi lama hasil upload zip masih terpasang | Hapus versi lama di **Settings → Capabilities → Skills** |
+| `agy plugin install` gagal clone (Jalur C) | Belum punya akses, atau Git belum login | Pastikan `git clone` di Langkah 1 berhasil dulu, lalu ulangi install |
+| Skill tidak terpakai di Antigravity | Sesi lama masih jalan, atau plugin nonaktif | Mulai sesi baru; kalau masih, jalankan `agy plugin install ...` lagi |
+| `ModuleNotFoundError: playwright` | Playwright belum terpasang | Opsional: `pip install playwright` lalu `playwright install chromium`. Mockup tetap bisa dibuat tanpa ini |
 | Claude tidak memakai skill saat diminta biasa | Permintaan kurang jelas menyebut Exodus | Sebut "Exodus" di permintaan, atau panggil langsung dengan `/pharos-beacon ...` |
 
 Masih bermasalah? Hubungi maintainer (lihat bagian bawah).
 
 ---
 
-## 7. FAQ
+## 8. FAQ
 
 **Apa itu skill?**
 Skill adalah paket instruksi, template, dan script yang mengajari Claude cara mengerjakan tugas tertentu. Dalam hal ini, tugasnya merakit mockup Exodus dari komponen aslinya, jadi hasilnya konsisten dan tidak dikarang ulang setiap kali.
@@ -252,7 +317,7 @@ Release dan `pharos-beacon.zip` dibuat **otomatis** oleh GitHub Actions ([`.gith
    git push origin main --tags
    ```
 4. Dalam 1–2 menit, release baru lengkap dengan `pharos-beacon.zip` muncul di halaman **Releases**. Progresnya bisa dilihat di tab **Actions**.
-5. Umumkan ke tim: pengguna Claude Code cukup `/plugin marketplace update pharos`, pengguna Chat download zip baru dari Releases.
+5. Umumkan ke tim: pengguna Claude Code cukup `/plugin marketplace update pharos`, pengguna Chat download zip baru dari Releases, pengguna Antigravity jalankan ulang `agy plugin install ...`.
 
 ---
 
