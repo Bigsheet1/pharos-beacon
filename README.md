@@ -68,13 +68,16 @@ Claude akan memberi link artifact berisi prototype multi-halaman, dengan pratinj
 
 Maintainer mengumumkan versi baru di server Discord perusahaan, lengkap dengan zip-nya. Kalau ada pengumuman:
 
-1. Di **Settings → Plugins**, klik **Pharos beacon**, lalu hapus lewat menu **⋯** di kanan atas.
-2. Download `pharos-beacon.zip` dari pengumuman terbaru, lalu upload lagi seperti Langkah 2.
-3. Mulai percakapan baru.
+1. Download `pharos-beacon.zip` dari pengumuman terbaru (jangan diekstrak).
+2. Di Claude, buka **Settings → Plugins → Add → Upload plugin**, pilih zip yang baru, lalu klik **Upload**.
+3. Muncul dialog **Replace existing plugin?**. Klik **Replace**.
+4. Mulai percakapan baru.
 
-> **Kenapa tidak ter-update sendiri?** Skill yang di-upload adalah salinan zip di akun Claude-mu, bukan sambungan ke repo. Jadi setiap versi baru perlu di-upload ulang. Skill lama dihapus dulu supaya Claude tidak memakai versi lama. Setelah update, versi baru berlaku di claude.ai maupun aplikasi desktop.
+**Tidak perlu menghapus Pharos beacon yang lama.** Karena namanya sama, Claude otomatis menawarkan untuk menggantinya dengan versi baru.
 
-**Cek versi yang kamu pakai:** di **Settings → Plugins**, klik **Pharos beacon**, buka tab **Files**, lalu buka `SKILL.md`. Lihat baris `version` di bagian atas, lalu bandingkan dengan versi di pengumuman Discord terbaru. Angka **Version** di halaman plugin (misalnya `v1`) belum tentu sama dengan versi skill, jadi pakai baris `version` di `SKILL.md`.
+> **Kenapa tidak ter-update sendiri?** Skill yang di-upload adalah salinan zip di akun Claude-mu, bukan sambungan ke repo. Jadi setiap versi baru perlu di-upload ulang. **Replace** mengganti isinya, dan riwayat versinya tetap tersimpan di tab **Files** (pilihan *Pharos beacon v1 · current*, *v2*, dan seterusnya). Sebaliknya, **Delete** menghapus skill **beserta riwayat versinya**, jadi jangan dipakai untuk update. Setelah update, versi baru berlaku di claude.ai maupun aplikasi desktop.
+
+**Cek versi yang kamu pakai:** di **Settings → Plugins**, klik **Pharos beacon**, buka tab **Files**, lalu buka `SKILL.md`. Lihat baris **Version** di bagian atas (misalnya `1.0.0`), lalu bandingkan dengan versi di pengumuman Discord terbaru. Angka **Version** di halaman Overview plugin (misalnya `v1`) adalah nomor urut upload, bukan versi skill, jadi jangan dipakai untuk membandingkan.
 
 Ada masalah? Lihat [Troubleshooting](#7-troubleshooting), atau tanya [maintainer](#kontak-maintainer).
 
@@ -201,21 +204,22 @@ Lalu **tutup dan buka lagi Claude Code**.
 
 ### Update
 
-1. Buka **Settings → Plugins**, klik **Pharos beacon**, lalu hapus lewat menu **⋯** di kanan atas.
-2. Download `pharos-beacon.zip` versi terbaru dari **[Releases](https://github.com/Bigsheet1/pharos-beacon/releases)**, lalu upload lagi lewat **Add → Upload plugin**.
-3. Mulai **percakapan baru**.
+1. Download `pharos-beacon.zip` versi terbaru dari **[Releases](https://github.com/Bigsheet1/pharos-beacon/releases)**, atau dari pengumuman di Discord.
+2. Buka **Settings → Plugins → Add → Upload plugin**, pilih zip yang baru, lalu klik **Upload**.
+3. Di dialog **Replace existing plugin?**, klik **Replace**.
+4. Mulai **percakapan baru**.
 
 **Kenapa langkahnya begitu?**
 
-- Skill hasil upload adalah **salinan zip** yang tersimpan di akun Claude-mu, bukan sambungan ke repo ini. Karena itu skill-nya tidak pernah ikut ter-update, dan tidak ada tombol update.
-- Skill lama perlu **dihapus dulu**. Kalau tidak, akan ada dua skill dengan isi mirip, dan Claude bisa memakai yang lama.
+- Skill hasil upload adalah **salinan zip** yang tersimpan di akun Claude-mu, bukan sambungan ke repo ini. Karena itu skill-nya tidak pernah ikut ter-update, dan menu **⋯** di halaman plugin tidak punya tombol update (isinya *Rename, Duplicate, Download, Disable, Delete*).
+- **Tidak perlu Delete dulu.** Kalau zip dengan nama plugin yang sama di-upload, Claude menampilkan dialog *"A plugin named "Pharos beacon" is already installed. This replaces it with the new version."* **Replace** mengganti isinya dan menyimpan riwayat versi, sedangkan **Delete** menghapus skill beserta riwayat versinya.
 - Zip **harus dari Releases**. Zip di sana sudah dirakit dalam format skill. Tombol **Code → Download ZIP** berisi seluruh repo, dan akan ditolak saat upload.
 - Percakapan yang sudah terbuka tetap memakai skill yang dimuat di awal, jadi versi baru baru terpakai di percakapan baru.
 - Skill terhubung ke akun, jadi cukup update sekali dan versi baru langsung berlaku di claude.ai maupun tab **Chat** aplikasi desktop.
 
 ### Uninstall
 
-Buka **Settings → Plugins**, klik **Pharos beacon**, lalu hapus lewat menu **⋯** di kanan atas.
+Buka **Settings → Plugins**, klik **Pharos beacon**, lalu pilih menu **⋯** di kanan atas → **Delete** → **Delete**. Skill dan riwayat versinya terhapus permanen. Kalau hanya ingin mematikan sementara, pilih **Disable**.
 
 ---
 
@@ -419,9 +423,9 @@ Release dan `pharos-beacon.zip` dibuat **otomatis** oleh GitHub Actions ([`.gith
    Yang baru: <ringkasan singkat dari release notes>
 
    Claude Chat:
-   1. Settings → Plugins → Pharos beacon → hapus lewat menu ⋯
-   2. Download pharos-beacon.zip di pesan ini (jangan diekstrak)
-   3. Settings → Plugins → Add → Upload plugin → pilih zip-nya
+   1. Download pharos-beacon.zip di pesan ini (jangan diekstrak)
+   2. Settings → Plugins → Add → Upload plugin → pilih zip-nya → Upload
+   3. Klik Replace (tidak perlu hapus versi lama)
    4. Mulai percakapan baru
 
    Claude Code: claude plugin marketplace update pharos, lalu claude plugin update pharos-beacon@pharos
@@ -434,6 +438,33 @@ Release dan `pharos-beacon.zip` dibuat **otomatis** oleh GitHub Actions ([`.gith
 
    Langkah lengkap tiap jalur: [Jalur A](#update), [Jalur B](#update-1), [Jalur C](#update-2).
 6. **Anggota baru:** tim produk yang memakai Claude Chat cukup bergabung di server Discord perusahaan, tanpa akses repo. Akses repo hanya untuk yang memakai Claude Code atau Antigravity, atau ikut mengubah skill: undang username GitHub-nya lewat **Settings → Collaborators → Add people**. Role **Read** cukup untuk memakai skill, sedangkan role **Write** untuk yang ikut mengubahnya.
+
+### Refresh snapshot (saat Exodus atau design system berubah)
+
+Skill ini **tidak mengikuti** perubahan `@utilities/mantine-themes`, design-tokens, atau web-dashboard-template secara otomatis. Isinya salinan beku dari **app Exodus yang sudah live**:
+
+| Isi skill | Diambil dari | Versi sekarang |
+|---|---|---|
+| `assets/exodus-mantine.css` | CSS app Exodus live (sudah memuat hasil mantine-themes + design-tokens) | Exodus v2.24.13 (3 Des 2026) |
+| `assets/templates/*.html`, `references/components.html` | Markup asli halaman app | v2.24.13 |
+| `references/tokens.md` | Token yang diukur dari app live | v2.24.13 |
+| `references/layouts.md`, aturan mobile di `references/guide.md` | Audit kode exodus-fe | 4 Des 2026 |
+
+**Kapan perlu refresh?** Hanya setelah perubahan di repo-repo itu **sudah dirilis di Exodus**. Perubahan yang belum dipakai Exodus sengaja tidak diikuti, karena mockup harus sama dengan app yang dilihat user. Selama belum di-refresh, skill tetap jalan normal, hanya tampilannya ketinggalan dari Exodus terbaru.
+
+Checklist refresh:
+
+- [ ] Catat versi Exodus live yang jadi acuan baru (misalnya v2.25.0).
+- [ ] Ambil ulang CSS app dan timpa `assets/exodus-mantine.css`. Perbarui baris header-nya (versi + tanggal). File ini jangan diedit manual.
+- [ ] Ambil ulang markup template yang komponennya berubah di `assets/templates/` dan `references/components.html`.
+- [ ] Ukur ulang token yang berubah di `references/tokens.md` (warna, radius, spacing, tipografi).
+- [ ] Kalau pola layout atau perilaku mobile di exodus-fe berubah, audit ulang `references/layouts.md` dan bagian mobile di `references/guide.md`.
+- [ ] Cek fungsi di `scripts/exo.py` yang menyalin markup dari template: pastikan pemotongan bloknya masih cocok dengan template baru.
+- [ ] Ganti semua penyebutan versi lama. Cari dengan `git grep -n "2.24.13"` (ada di SKILL.md, references, template, dan `exo.py`).
+- [ ] Uji: buat beberapa mockup contoh (list, detail, form, dashboard), lalu jalankan `python scripts/check_mockup.py <mockup.html>` dan `python scripts/verify.py <outdir>`. Bandingkan hasilnya dengan app live di desktop dan mobile.
+- [ ] Rilis seperti biasa ([Merilis Versi Baru](#untuk-maintainer-merilis-versi-baru)): naikkan versi minor (misalnya v1.1.0), tulis di riwayat bahwa skill sekarang mengikuti Exodus versi baru, tag, lalu umumkan zip di Discord.
+
+**Kenapa dari app Exodus, bukan langsung dari repo design system?** Repo design system bisa sudah berubah sebelum Exodus memakainya. Kalau skill mengambil langsung dari sana, mockup bisa menampilkan komponen yang belum ada di app, dan tim produk mendesain sesuatu yang tidak sama dengan yang dilihat user.
 
 ### Pesan pin untuk Discord
 
@@ -453,7 +484,7 @@ Pasang di Claude Chat (sekali saja, tanpa akun GitHub):
 Pakai: buka percakapan baru, lalu minta seperti biasa dan sebut "Exodus" atau nama modulnya.
 Contoh: Mockup halaman list outlet di Exodus dengan filter area dan status.
 
-Update saat ada versi baru: hapus Pharos beacon (Settings → Plugins → menu ⋯), lalu ulangi langkah 2–3, lalu mulai percakapan baru.
+Update saat ada versi baru: download zip terbaru, lalu Settings → Plugins → Add → Upload plugin → Upload → Replace. Tidak perlu hapus versi lama. Lalu mulai percakapan baru.
 
 Cek versimu: Settings → Plugins → Pharos beacon → tab Files → SKILL.md, lihat baris "version".
 
