@@ -94,13 +94,27 @@ Ketik `/plugin`, lalu pastikan **pharos-beacon** muncul di daftar plugin yang te
 
 ### Update
 
-Kalau ada pengumuman versi baru:
+Lakukan ini kalau ada pengumuman versi baru, atau kalau [versi yang terpasang](#6-cek-versi-yang-terpasang) lebih lama dari **Versi terbaru** di atas.
 
-```
-/plugin marketplace update pharos
+Jalankan di **PowerShell / Terminal** (bukan di dalam Claude Code):
+
+```bash
+claude plugin marketplace update pharos
+claude plugin update pharos-beacon@pharos
 ```
 
-Lalu restart Claude Code.
+Lalu **tutup dan buka lagi Claude Code**.
+
+**Kenapa langkahnya begitu?**
+
+| Langkah | Alasannya |
+|---|---|
+| `marketplace update pharos` | Claude Code menyimpan salinan repo ini di komputermu, dan salinan itu **tidak ter-update sendiri**. Perintah ini mengambil isi terbaru dari GitHub, sehingga Claude Code tahu ada versi baru. |
+| `plugin update pharos-beacon@pharos` | Memasang versi baru itu ke plugin yang sudah terpasang. Kalau versinya sudah yang terbaru, perintah ini tidak mengubah apa pun, jadi aman dijalankan kapan saja. |
+| Restart Claude Code | Skill dibaca saat sesi dimulai. Sesi yang sedang terbuka tetap memakai versi lama sampai Claude Code dibuka ulang. |
+| Diawali `claude`, bukan `/` | Perintah dengan `/` (misalnya `/plugin ...`) hanya dikenali **di dalam** Claude Code versi terminal. Kalau diketik langsung di PowerShell, hasilnya error `The term '/plugin' is not recognized`. Tab **Code** di aplikasi desktop juga tidak menyediakan `/plugin`. |
+
+> 💡 **Lebih suka dari dalam Claude Code?** Ketik `claude` di terminal untuk membuka Claude Code, lalu jalankan `/plugin marketplace update pharos`. Hasilnya sama.
 
 ### Uninstall
 
@@ -128,7 +142,16 @@ Lalu restart Claude Code.
 ### Update
 
 1. Hapus skill **pharos-beacon** yang lama di **Settings → Capabilities → Skills**.
-2. Download `pharos-beacon.zip` versi terbaru dari **Releases**, lalu upload lagi.
+2. Download `pharos-beacon.zip` versi terbaru dari **[Releases](https://github.com/Bigsheet1/pharos-beacon/releases)**, lalu upload lagi.
+3. Mulai **percakapan baru**.
+
+**Kenapa langkahnya begitu?**
+
+- Skill hasil upload adalah **salinan zip** yang tersimpan di akun Claude-mu, bukan sambungan ke repo ini. Karena itu skill-nya tidak pernah ikut ter-update, dan tidak ada tombol update.
+- Skill lama perlu **dihapus dulu**. Kalau tidak, akan ada dua skill dengan isi mirip, dan Claude bisa memakai yang lama.
+- Zip **harus dari Releases**. Zip di sana sudah dirakit dalam format skill. Tombol **Code → Download ZIP** berisi seluruh repo, dan akan ditolak saat upload.
+- Percakapan yang sudah terbuka tetap memakai skill yang dimuat di awal, jadi versi baru baru terpakai di percakapan baru.
+- Skill terhubung ke akun, jadi cukup update sekali dan versi baru langsung berlaku di claude.ai maupun tab **Chat** aplikasi desktop.
 
 ### Uninstall
 
@@ -180,7 +203,7 @@ Antigravity tidak punya perintah update. Jalankan ulang perintah install; repo a
 agy plugin install https://github.com/Bigsheet1/pharos-beacon
 ```
 
-Lalu mulai sesi baru.
+Lalu mulai sesi baru. Sesi yang sudah berjalan tetap memakai versi yang dimuat saat sesi itu dibuka.
 
 ### Nonaktifkan / Uninstall
 
@@ -250,7 +273,7 @@ Bandingkan versi yang kamu pakai dengan **Versi terbaru** di bagian atas README 
 
 | Jalur | Cara cek |
 |---|---|
-| **A: Claude Code** | Ketik `/plugin`, lalu lihat versi di samping **pharos-beacon** pada daftar plugin terpasang |
+| **A: Claude Code** | Di PowerShell / Terminal jalankan `claude plugin list`, atau di dalam Claude Code terminal ketik `/plugin`. Lalu lihat versi di samping **pharos-beacon** |
 | **B: Chat Claude** | Cek nama file zip yang terakhir kamu download dari Releases, atau tanyakan ke Claude: `skill pharos-beacon versi berapa?` |
 | **C: Antigravity** | Buka `~/.gemini/config/plugins/pharos-beacon/skills/pharos-beacon/SKILL.md`, lihat baris `version` di bagian atas |
 
@@ -266,6 +289,9 @@ Kalau versimu lebih lama, ikuti langkah **Update** di jalur masing-masing.
 | Halaman Releases atau repo menampilkan **404** | Belum punya akses ke repo atau belum login GitHub | Login ke GitHub dan pastikan undangan sudah di-**Accept** |
 | Skill tidak muncul setelah install (Jalur A) | Claude Code belum di-restart | Restart Claude Code, lalu cek lagi lewat `/plugin` |
 | `/plugin` tidak dikenali | Versi Claude Code lama, atau dijalankan dari aplikasi desktop | Update Claude Code, atau jalankan dari terminal dengan `claude` |
+| `The term '/plugin' is not recognized ...` di PowerShell | Perintah `/plugin` diketik langsung di PowerShell. Perintah dengan `/` hanya jalan di dalam Claude Code | Di PowerShell, ganti `/plugin` dengan `claude plugin`, misalnya `claude plugin marketplace update pharos` |
+| `Marketplace 'pharos' not found` saat update | Marketplace belum pernah didaftarkan di komputer ini (Langkah 2 Jalur A terlewat, atau skill dipasang dengan cara lain) | Jalankan [Langkah 2 dan 3 Jalur A](#install-cukup-sekali) dulu, baru update |
+| Muncul dua skill: `pharos-beacon` dan `pharos-beacon:pharos-beacon` | Skill terpasang dua kali, lewat plugin **dan** lewat folder `~/.claude/skills/pharos-beacon` | Pilih salah satu. Untuk tim, pakai plugin saja dan hapus folder/link `~/.claude/skills/pharos-beacon`. Lihat [Mode pengembangan lokal](#mode-pengembangan-lokal-khusus-maintainer) |
 | Upload zip gagal (Jalur B) | Yang di-upload hasil **Code → Download ZIP** | Download `pharos-beacon.zip` dari halaman **Releases** |
 | Skill terpasang tapi tidak bisa membuat mockup (Jalur B) | **Code execution** belum aktif | Aktifkan di **Settings → Capabilities** |
 | Hasil mockup masih tampilan lama | Skill belum di-update | Ikuti langkah **Update** di jalur masing-masing |
@@ -317,7 +343,30 @@ Release dan `pharos-beacon.zip` dibuat **otomatis** oleh GitHub Actions ([`.gith
    git push origin main --tags
    ```
 4. Dalam 1–2 menit, release baru lengkap dengan `pharos-beacon.zip` muncul di halaman **Releases**. Progresnya bisa dilihat di tab **Actions**.
-5. Umumkan ke tim: pengguna Claude Code cukup `/plugin marketplace update pharos`, pengguna Chat download zip baru dari Releases, pengguna Antigravity jalankan ulang `agy plugin install ...`.
+5. Umumkan ke tim dan arahkan ke langkah **Update** di jalur masing-masing: [Jalur A](#update), [Jalur B](#update-1), [Jalur C](#update-2).
+
+**Kenapa versi harus dinaikkan di tiga tempat?**
+
+- `.claude-plugin/plugin.json`: dipakai Claude Code untuk tahu ada versi baru. Kalau tidak dinaikkan, `claude plugin update` bisa menganggap plugin sudah terbaru, sehingga tim tetap memakai versi lama.
+- `SKILL.md`: dipakai Claude untuk menjawab "versi berapa", dan menjadi satu-satunya penanda versi bagi pengguna Jalur B dan C.
+- README: tempat tim membandingkan versi mereka dengan versi terbaru.
+
+**Kenapa harus lewat tag?** Workflow release hanya berjalan saat ada tag `v*` yang di-push. Push biasa ke `main` sudah sampai ke pengguna Jalur A dan C saat mereka update, tapi tidak membuat zip baru, jadi pengguna Jalur B tertinggal.
+
+### Mode pengembangan lokal (khusus maintainer)
+
+Saat mengedit skill, kamu bisa mencoba perubahan di Claude Code **tanpa perlu commit atau rilis**. Caranya, sambungkan folder skill di repo ke folder skill personal Claude Code. Jalankan di PowerShell, sesuaikan path repo dengan lokasimu:
+
+```powershell
+New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\pharos-beacon" -Target "C:\path\ke\pharos-beacon\skills\pharos-beacon"
+```
+
+- **Kenapa junction?** Folder `~/.claude/skills/` dibaca Claude Code di semua project. Junction membuat folder itu menunjuk langsung ke repo, jadi setiap perubahan file langsung terpakai di sesi baru, tanpa copy ulang. Junction juga tidak butuh hak admin di Windows.
+- **Cara update:** jalankan `git pull` di folder repo (atau langsung edit file-nya), lalu buka sesi Claude Code baru.
+- **Jangan dipakai bersamaan dengan plugin.** Kalau plugin `pharos-beacon@pharos` juga terpasang, skill-nya terbaca dua kali (`pharos-beacon` dan `pharos-beacon:pharos-beacon`), dan Claude bisa memakai versi yang tidak kamu maksud. Pilih salah satu:
+  - Mau mencoba perubahan lokal: `claude plugin uninstall pharos-beacon@pharos`.
+  - Mau merasakan alur yang sama dengan tim: hapus junction-nya dengan `cmd /c rmdir "%USERPROFILE%\.claude\skills\pharos-beacon"`. Perintah ini hanya menghapus link-nya, sedangkan isi repo tetap aman. Jangan pakai `Remove-Item -Recurse`, karena di Windows PowerShell 5.1 cara itu bisa ikut menghapus isi folder di repo.
+- Junction mengikuti isi repo apa adanya. Kalau repo sedang di branch lain atau dipindah/dihapus, skill-nya ikut berubah atau hilang.
 
 ---
 
