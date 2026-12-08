@@ -12,6 +12,8 @@ Cocok untuk: list, form, detail, dashboard, modal, drawer filter, sampai memvisu
 
 ## Daftar Isi
 
+- **[Mulai Cepat: Tim Produk (Claude Chat)](#mulai-cepat-tim-produk-claude-chat)**: mulai dari sini kalau kamu memakai Claude Chat.
+
 1. [Pilih Jalur Install](#1-pilih-jalur-install)
 2. [Jalur A: Claude Code](#2-jalur-a-claude-code)
 3. [Jalur B: Chat Claude (claude.ai)](#3-jalur-b-chat-claude-claudeai)
@@ -21,6 +23,60 @@ Cocok untuk: list, form, detail, dashboard, modal, drawer filter, sampai memvisu
 7. [Troubleshooting](#7-troubleshooting)
 8. [FAQ](#8-faq)
 9. [Riwayat Versi](#riwayat-versi)
+
+---
+
+## Mulai Cepat: Tim Produk (Claude Chat)
+
+Bagian ini untuk kamu yang memakai Claude lewat **website claude.ai** atau **tab Chat** di aplikasi Claude desktop. Kamu **tidak perlu akun GitHub**, tidak perlu clone repo, dan tidak perlu memasang Git, Python, atau aplikasi lain. Script di dalam skill dijalankan Claude sendiri.
+
+> 📌 **Untuk maintainer:** tim produk tidak punya akses ke repo ini, jadi mereka tidak bisa membaca README ini. Panduan versi singkatnya dipasang sebagai pesan pin di server Discord perusahaan. Template-nya ada di [Pesan pin untuk Discord](#pesan-pin-untuk-discord).
+
+### Yang kamu butuhkan
+
+| Kebutuhan | Keterangan |
+|---|---|
+| **Akun Claude Pro** | Akun Claude yang biasa kamu pakai untuk kerja. |
+| **Akses ke server Discord perusahaan** | File skill (`pharos-beacon.zip`) dibagikan maintainer di sana setiap ada versi baru. |
+
+### Langkah 1: Nyalakan pengaturan Claude (cukup sekali)
+
+Buka Claude, lalu **Settings → Capabilities**. Pastikan dua pengaturan ini aktif:
+
+- **Create and edit files**, karena skill butuh pengaturan ini untuk menjalankan script yang merakit mockup.
+- **Artifacts**, supaya hasil mockup keluar sebagai link pratinjau yang bisa dibuka dan dibagikan.
+
+### Langkah 2: Install skill
+
+1. Di server Discord perusahaan, cari pengumuman **Pharos Beacon** terbaru dari maintainer, lalu download lampiran **`pharos-beacon.zip`**. Jangan diekstrak, karena yang di-upload ke Claude adalah file zip-nya.
+2. Di Claude, buka **Settings → Plugins**, klik **Add** di kanan atas, lalu pilih **Upload plugin** dan pilih file zip tadi.
+3. Pastikan **Pharos beacon** muncul di **Your plugins** dengan label **Skill · By you**.
+
+> ⚠️ **Internal only.** Jangan teruskan zip ini ke luar perusahaan. Isinya design internal Exodus.
+
+### Langkah 3: Pakai
+
+Buka **percakapan baru**, lalu minta seperti biasa. Sebut "Exodus" atau nama modulnya supaya skill-nya pasti terpakai:
+
+```
+Mockup halaman list entertainment di Exodus, kolom: tanggal, sales, outlet, nominal, status. Ada search dan filter periode.
+```
+
+Claude akan memberi link artifact berisi prototype multi-halaman, dengan pratinjau Desktop / Mobile. Contoh prompt lain ada di [Cara Pakai](#5-cara-pakai).
+
+### Saat ada versi baru
+
+Maintainer mengumumkan versi baru di server Discord perusahaan, lengkap dengan zip-nya. Kalau ada pengumuman:
+
+1. Di **Settings → Plugins**, klik **Pharos beacon**, lalu hapus lewat menu **⋯** di kanan atas.
+2. Download `pharos-beacon.zip` dari pengumuman terbaru, lalu upload lagi seperti Langkah 2.
+3. Mulai percakapan baru.
+
+> **Kenapa tidak ter-update sendiri?** Skill yang di-upload adalah salinan zip di akun Claude-mu, bukan sambungan ke repo. Jadi setiap versi baru perlu di-upload ulang. Skill lama dihapus dulu supaya Claude tidak memakai versi lama. Setelah update, versi baru berlaku di claude.ai maupun aplikasi desktop.
+
+**Cek versi yang kamu pakai:** di **Settings → Plugins**, klik **Pharos beacon**, buka tab **Files**, lalu buka `SKILL.md`. Lihat baris `version` di bagian atas, lalu bandingkan dengan versi di pengumuman Discord terbaru. Angka **Version** di halaman plugin (misalnya `v1`) belum tentu sama dengan versi skill, jadi pakai baris `version` di `SKILL.md`.
+
+Ada masalah? Lihat [Troubleshooting](#7-troubleshooting), atau tanya [maintainer](#kontak-maintainer).
 
 ---
 
@@ -36,7 +92,7 @@ Skill ini bisa dipakai di tiga tempat. Pilih salah satu sesuai yang kamu pakai s
 | Butuh Git | Ya | Tidak | Ya |
 | Pratinjau Desktop/Mobile dalam satu link | ✅ | ✅ | ❌ (hasil berupa file HTML) |
 
-> Tidak yakin? Kalau kamu biasa chat dengan Claude lewat website atau tab Chat, pilih **Jalur B**.
+> Tidak yakin? Kalau kamu biasa chat dengan Claude lewat website atau tab Chat, pilih **Jalur B**. Versi langkah demi langkahnya ada di [Mulai Cepat: Tim Produk](#mulai-cepat-tim-produk-claude-chat).
 >
 > **Jalur C masih beta:** skill ini dirancang untuk Claude. Di Antigravity, hasilnya berupa file HTML biasa (tanpa link artifact) dan belum dites menyeluruh. Laporkan ke maintainer kalau ada yang tidak jalan.
 
@@ -128,21 +184,25 @@ Lalu **tutup dan buka lagi Claude Code**.
 
 ### Persiapan
 
-- Akses ke repo ini (minta ke maintainer, lalu **Accept invitation** dari email).
-- Di Claude, buka **Settings → Capabilities** dan pastikan **Code execution and file creation** aktif. Skill ini menjalankan script untuk merakit mockup.
+- Salah satu dari dua ini:
+  - **Tanpa akun GitHub** (tim produk): ambil `pharos-beacon.zip` dari pengumuman maintainer di server Discord perusahaan. Langkahnya ada di [Mulai Cepat: Tim Produk](#mulai-cepat-tim-produk-claude-chat).
+  - **Dengan akun GitHub**: akses ke repo ini (minta ke maintainer, lalu **Accept invitation** dari email), lalu download dari Releases seperti langkah di bawah.
+- Di Claude, buka **Settings → Capabilities** dan pastikan **Create and edit files** aktif. Skill ini menjalankan script untuk merakit mockup, dan keterangan pengaturan itu sendiri menyebut *"Skills need this on"*.
+- Supaya hasilnya keluar sebagai link pratinjau, pastikan **Artifacts** di halaman yang sama juga aktif.
 
 ### Install
 
 1. Buka halaman **[Releases](https://github.com/Bigsheet1/pharos-beacon/releases)** repo ini.
 2. Di versi terbaru, download file **`pharos-beacon.zip`**.
    > ⚠️ Jangan pakai tombol hijau **Code → Download ZIP**. Isinya seluruh repo, bukan format yang bisa di-upload sebagai skill.
-3. Di Claude, buka **Settings → Capabilities → Skills**, lalu **Upload skill** dan pilih `pharos-beacon.zip`.
-4. Pastikan **pharos-beacon** muncul di daftar skill dan dalam keadaan aktif.
+3. Di Claude, buka **Settings → Plugins**, klik tombol **Add** di kanan atas, pilih **Upload plugin**, lalu pilih `pharos-beacon.zip`.
+4. Pastikan **Pharos beacon** muncul di bagian **Your plugins** dengan label **Skill · By you**. Di halaman detailnya, statusnya **Added**.
+5. Mulai **percakapan baru**, lalu minta mockup Exodus seperti biasa. Bisa juga lewat tombol **Try in chat** di halaman detail plugin.
 
 ### Update
 
-1. Hapus skill **pharos-beacon** yang lama di **Settings → Capabilities → Skills**.
-2. Download `pharos-beacon.zip` versi terbaru dari **[Releases](https://github.com/Bigsheet1/pharos-beacon/releases)**, lalu upload lagi.
+1. Buka **Settings → Plugins**, klik **Pharos beacon**, lalu hapus lewat menu **⋯** di kanan atas.
+2. Download `pharos-beacon.zip` versi terbaru dari **[Releases](https://github.com/Bigsheet1/pharos-beacon/releases)**, lalu upload lagi lewat **Add → Upload plugin**.
 3. Mulai **percakapan baru**.
 
 **Kenapa langkahnya begitu?**
@@ -155,7 +215,7 @@ Lalu **tutup dan buka lagi Claude Code**.
 
 ### Uninstall
 
-Hapus **pharos-beacon** di **Settings → Capabilities → Skills**.
+Buka **Settings → Plugins**, klik **Pharos beacon**, lalu hapus lewat menu **⋯** di kanan atas.
 
 ---
 
@@ -274,7 +334,7 @@ Bandingkan versi yang kamu pakai dengan **Versi terbaru** di bagian atas README 
 | Jalur | Cara cek |
 |---|---|
 | **A: Claude Code** | Di PowerShell / Terminal jalankan `claude plugin list`, atau di dalam Claude Code terminal ketik `/plugin`. Lalu lihat versi di samping **pharos-beacon** |
-| **B: Chat Claude** | Cek nama file zip yang terakhir kamu download dari Releases, atau tanyakan ke Claude: `skill pharos-beacon versi berapa?` |
+| **B: Chat Claude** | Di **Settings → Plugins**, klik **Pharos beacon**, buka tab **Files**, lalu buka `SKILL.md` dan lihat baris `version`. Nama file zip selalu `pharos-beacon.zip` tanpa nomor versi, jadi tidak bisa dipakai untuk mengecek |
 | **C: Antigravity** | Buka `~/.gemini/config/plugins/pharos-beacon/skills/pharos-beacon/SKILL.md`, lihat baris `version` di bagian atas |
 
 Kalau versimu lebih lama, ikuti langkah **Update** di jalur masing-masing.
@@ -286,22 +346,22 @@ Kalau versimu lebih lama, ikuti langkah **Update** di jalur masing-masing.
 | Masalah | Kemungkinan penyebab | Solusi |
 |---|---|---|
 | `authentication failed`, `403`, atau `repository not found` | Belum punya akses atau belum login Git | Pastikan sudah **Accept** undangan repo, lalu ulangi [Langkah 1](#install-cukup-sekali) |
-| Halaman Releases atau repo menampilkan **404** | Belum punya akses ke repo atau belum login GitHub | Login ke GitHub dan pastikan undangan sudah di-**Accept** |
+| Halaman Releases atau repo menampilkan **404** | Belum login GitHub, belum punya akses, atau undangan belum di-**Accept**. Repo ini private, jadi GitHub menampilkan 404 ke akun yang tidak punya akses | Login ke GitHub, lalu buka [halaman undangan](https://github.com/Bigsheet1/pharos-beacon/invitations) dan klik **Accept**. Kalau tidak ada undangan, kirim username GitHub ke [maintainer](#kontak-maintainer). Tim produk tidak perlu GitHub: ambil zip dari pengumuman di server Discord perusahaan |
 | Skill tidak muncul setelah install (Jalur A) | Claude Code belum di-restart | Restart Claude Code, lalu cek lagi lewat `/plugin` |
 | `/plugin` tidak dikenali | Versi Claude Code lama, atau dijalankan dari aplikasi desktop | Update Claude Code, atau jalankan dari terminal dengan `claude` |
 | `The term '/plugin' is not recognized ...` di PowerShell | Perintah `/plugin` diketik langsung di PowerShell. Perintah dengan `/` hanya jalan di dalam Claude Code | Di PowerShell, ganti `/plugin` dengan `claude plugin`, misalnya `claude plugin marketplace update pharos` |
 | `Marketplace 'pharos' not found` saat update | Marketplace belum pernah didaftarkan di komputer ini (Langkah 2 Jalur A terlewat, atau skill dipasang dengan cara lain) | Jalankan [Langkah 2 dan 3 Jalur A](#install-cukup-sekali) dulu, baru update |
 | Muncul dua skill: `pharos-beacon` dan `pharos-beacon:pharos-beacon` | Skill terpasang dua kali, lewat plugin **dan** lewat folder `~/.claude/skills/pharos-beacon` | Pilih salah satu. Untuk tim, pakai plugin saja dan hapus folder/link `~/.claude/skills/pharos-beacon`. Lihat [Mode pengembangan lokal](#mode-pengembangan-lokal-khusus-maintainer) |
 | Upload zip gagal (Jalur B) | Yang di-upload hasil **Code → Download ZIP** | Download `pharos-beacon.zip` dari halaman **Releases** |
-| Skill terpasang tapi tidak bisa membuat mockup (Jalur B) | **Code execution** belum aktif | Aktifkan di **Settings → Capabilities** |
+| Skill terpasang tapi tidak bisa membuat mockup (Jalur B) | **Create and edit files** belum aktif | Aktifkan di **Settings → Capabilities** |
 | Hasil mockup masih tampilan lama | Skill belum di-update | Ikuti langkah **Update** di jalur masing-masing |
-| Ada dua skill mirip (`pharos-beacon` dan `pharos-beacon-v1` / `exodus-prototype`) | Versi lama hasil upload zip masih terpasang | Hapus versi lama di **Settings → Capabilities → Skills** |
+| Ada dua skill mirip (`pharos-beacon` dan `pharos-beacon-v1` / `exodus-prototype`) | Versi lama hasil upload zip masih terpasang | Hapus versi lama di **Settings → Plugins** (klik skill-nya, lalu menu **⋯**) |
 | `agy plugin install` gagal clone (Jalur C) | Belum punya akses, atau Git belum login | Pastikan `git clone` di Langkah 1 berhasil dulu, lalu ulangi install |
 | Skill tidak terpakai di Antigravity | Sesi lama masih jalan, atau plugin nonaktif | Mulai sesi baru; kalau masih, jalankan `agy plugin install ...` lagi |
 | `ModuleNotFoundError: playwright` | Playwright belum terpasang | Opsional: `pip install playwright` lalu `playwright install chromium`. Mockup tetap bisa dibuat tanpa ini |
 | Claude tidak memakai skill saat diminta biasa | Permintaan kurang jelas menyebut Exodus | Sebut "Exodus" di permintaan, atau panggil langsung dengan `/pharos-beacon ...` |
 
-Masih bermasalah? Hubungi maintainer (lihat bagian bawah).
+Masih bermasalah? Hubungi [maintainer](#kontak-maintainer).
 
 ---
 
@@ -315,6 +375,15 @@ Tidak. Cukup jelaskan halaman yang kamu butuhkan dengan bahasa biasa. Script di 
 
 **Data di mockup itu data asli?**
 Bukan. Claude membuat data contoh fiktif yang realistis (nama, NIP, Ref ID, nominal Rupiah). Jangan memasukkan data customer atau karyawan asli ke prompt.
+
+**Untuk pakai di Claude Chat, apakah saya perlu akun GitHub atau clone repo?**
+Tidak. Maintainer membagikan `pharos-beacon.zip` di server Discord perusahaan setiap ada versi baru. Kamu cukup download zip itu lalu upload ke Claude. Akun GitHub dan clone repo hanya diperlukan untuk Claude Code, Antigravity, dan maintainer. Lihat [Mulai Cepat: Tim Produk](#mulai-cepat-tim-produk-claude-chat).
+
+**Kalau saya upload skill-nya, apakah anggota tim lain ikut mendapatkannya?**
+Tidak. Akun Claude Pro bersifat pribadi, jadi setiap orang perlu upload sendiri, dan juga update sendiri saat ada versi baru.
+
+**Bagaimana saya tahu ada versi baru?**
+Maintainer mengumumkan setiap versi baru di server Discord perusahaan, lengkap dengan zip-nya. Yang punya akses repo juga bisa menyalakan notifikasi email lewat **Watch → Custom → Releases** di halaman repo.
 
 **Apakah saya boleh mengubah isi skill?**
 Untuk usulan perubahan, hubungi maintainer supaya semua anggota tim tetap memakai versi yang sama.
@@ -343,13 +412,59 @@ Release dan `pharos-beacon.zip` dibuat **otomatis** oleh GitHub Actions ([`.gith
    git push origin main --tags
    ```
 4. Dalam 1–2 menit, release baru lengkap dengan `pharos-beacon.zip` muncul di halaman **Releases**. Progresnya bisa dilihat di tab **Actions**.
-5. Umumkan ke tim dan arahkan ke langkah **Update** di jalur masing-masing: [Jalur A](#update), [Jalur B](#update-1), [Jalur C](#update-2).
+5. Download `pharos-beacon.zip` dari release itu, lalu **umumkan di server Discord perusahaan dengan zip-nya sebagai lampiran**. Tim produk tidak punya akses ke repo, jadi lampiran di Discord adalah satu-satunya tempat mereka mendapat zip, dan pengumuman ini satu-satunya pemberitahuan yang mereka terima. Contoh pesan:
+
+   ```
+   📣 Pharos Beacon v1.1.0 sudah rilis (zip terlampir)
+   Yang baru: <ringkasan singkat dari release notes>
+
+   Claude Chat:
+   1. Settings → Plugins → Pharos beacon → hapus lewat menu ⋯
+   2. Download pharos-beacon.zip di pesan ini (jangan diekstrak)
+   3. Settings → Plugins → Add → Upload plugin → pilih zip-nya
+   4. Mulai percakapan baru
+
+   Claude Code: claude plugin marketplace update pharos, lalu claude plugin update pharos-beacon@pharos
+   Antigravity: agy plugin install https://github.com/Bigsheet1/pharos-beacon
+   ```
+
+   - **Jangan ganti nama file zip-nya.** Biarkan tetap `pharos-beacon.zip`, supaya tidak ada yang mengira itu skill yang berbeda.
+   - Tulis versinya di pesan, karena tim produk membandingkan versi skill mereka dengan versi di pengumuman terbaru.
+   - Setelah mengumumkan, perbarui juga [pesan pin](#pesan-pin-untuk-discord): ganti versi terbaru dan link ke pengumuman barunya.
+
+   Langkah lengkap tiap jalur: [Jalur A](#update), [Jalur B](#update-1), [Jalur C](#update-2).
+6. **Anggota baru:** tim produk yang memakai Claude Chat cukup bergabung di server Discord perusahaan, tanpa akses repo. Akses repo hanya untuk yang memakai Claude Code atau Antigravity, atau ikut mengubah skill: undang username GitHub-nya lewat **Settings → Collaborators → Add people**. Role **Read** cukup untuk memakai skill, sedangkan role **Write** untuk yang ikut mengubahnya.
+
+### Pesan pin untuk Discord
+
+Tim produk tidak bisa membuka README ini, jadi pasang panduan singkat ini sebagai **pesan pin** di server Discord perusahaan. Panjangnya di bawah batas 2.000 karakter per pesan Discord. Perbarui baris versi dan link pengumuman setiap rilis.
+
+```
+📌 Pharos Beacon: skill Claude untuk mockup halaman Exodus
+
+Versi terbaru: v1.0.0 → <link ke pengumuman rilis terbaru>
+
+Pasang di Claude Chat (sekali saja, tanpa akun GitHub):
+1. Settings → Capabilities: nyalakan "Create and edit files" dan "Artifacts"
+2. Download pharos-beacon.zip dari pengumuman rilis terbaru (jangan diekstrak)
+3. Settings → Plugins → Add → Upload plugin → pilih zip-nya
+4. Pastikan "Pharos beacon" muncul di Your plugins
+
+Pakai: buka percakapan baru, lalu minta seperti biasa dan sebut "Exodus" atau nama modulnya.
+Contoh: Mockup halaman list outlet di Exodus dengan filter area dan status.
+
+Update saat ada versi baru: hapus Pharos beacon (Settings → Plugins → menu ⋯), lalu ulangi langkah 2–3, lalu mulai percakapan baru.
+
+Cek versimu: Settings → Plugins → Pharos beacon → tab Files → SKILL.md, lihat baris "version".
+
+⚠️ Internal only: jangan teruskan zip ini ke luar perusahaan.
+```
 
 **Kenapa versi harus dinaikkan di tiga tempat?**
 
 - `.claude-plugin/plugin.json`: dipakai Claude Code untuk tahu ada versi baru. Kalau tidak dinaikkan, `claude plugin update` bisa menganggap plugin sudah terbaru, sehingga tim tetap memakai versi lama.
 - `SKILL.md`: dipakai Claude untuk menjawab "versi berapa", dan menjadi satu-satunya penanda versi bagi pengguna Jalur B dan C.
-- README: tempat tim membandingkan versi mereka dengan versi terbaru.
+- README: tempat pemakai yang punya akses repo membandingkan versi mereka dengan versi terbaru. Tim produk membandingkannya dengan pengumuman di Discord.
 
 **Kenapa harus lewat tag?** Workflow release hanya berjalan saat ada tag `v*` yang di-push. Push biasa ke `main` sudah sampai ke pengguna Jalur A dan C saat mereka update, tapi tidak membuat zip baru, jadi pengguna Jalur B tertinggal.
 
@@ -369,5 +484,7 @@ New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\pharos-beacon
 - Junction mengikuti isi repo apa adanya. Kalau repo sedang di branch lain atau dipindah/dihapus, skill-nya ikut berubah atau hilang.
 
 ---
+
+## Kontak Maintainer
 
 **Maintainer:** [@Bigsheet1](https://github.com/Bigsheet1) · **Kontak:** Pharos Marketing Software - UI/UX Designer
