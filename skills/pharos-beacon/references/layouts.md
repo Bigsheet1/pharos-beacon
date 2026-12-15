@@ -38,3 +38,6 @@ Urutan umum halaman daftar: `header` → (ringkasan, hanya di menu yang memang p
 | Entertainment (Tambah) | EntertainmentForm: kartu-kartu fieldset satu kolom, foto dan bukti pakai dropzone. |
 
 Aturan form Pharos: field 16 px antar-field, grup form 32 px di atas judulnya, baris aksi 24 px di bawah field terakhir tanpa Divider, primer paling kanan.
+
+## Halaman di luar menu di atas
+Pola yang tidak ada di menu Exodus (kanban, kalender, aktivitas, approval berantai, penampil dokumen, wizard, laporan dengan chart, pengaturan, profil/tim/peran, pusat bantuan): pakai template `dt-*`, lihat `dashboard-template.md`. Sebutkan di balasan bahwa itu pola dari web-dashboard-template, belum ada di Exodus.

@@ -1,0 +1,1 @@
+export const authClient = { useSession: () => ({ data: { user: { name: "BRYAN SHANE MARTIN", givenName: "Bryan", nip: "p100322", roles: ["admin", "user"] } }, isPending: false }), signOut: async () => {} };

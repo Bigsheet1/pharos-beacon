@@ -20,7 +20,6 @@
     color: var(--muted); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
   .seg button[aria-pressed="true"] { background: #fff; color: var(--blue); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .pages { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; max-width: 220px; }
-  .open { font-size: 13px; font-weight: 600; color: var(--blue); text-decoration: none; white-space: nowrap; }
   .stage { flex: 1; min-height: 0; overflow: auto; padding: 20px; display: flex; gap: 24px; justify-content: safe center !important;
     justify-content: center; align-items: flex-start; }
   .dev { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
@@ -42,7 +41,6 @@
     <button type="button" data-mode="both">Keduanya</button>
   </div>
   <select class="pages" id="pages" aria-label="Halaman"></select>
-  <a class="open" id="open" href="app/index.html" target="_blank" rel="noopener">Buka halaman penuh ↗</a>
 </div>
 <div class="stage" id="stage">
   <div class="dev desktop" id="desk"><div class="label">Desktop · {{DW}} px</div><div class="screen"><iframe title="Desktop" data-w="{{DW}}" data-h="900"></iframe></div></div>
@@ -50,7 +48,7 @@
 </div>
 <script>
 (function () {
-  var stage = document.getElementById('stage'), openA = document.getElementById('open');
+  var stage = document.getElementById('stage');
   var desk = document.getElementById('desk'), mob = document.getElementById('mob');
   var frames = [desk.querySelector('iframe'), mob.querySelector('iframe')];
   var mode = 'desktop', page = 'index.html';
@@ -66,7 +64,6 @@
   function pageOf(f) { try { var p = f.contentWindow.location.pathname; return p.slice(p.lastIndexOf('/') + 1) || 'index.html'; } catch (e) { return null; } }
   function sync() {
     try { history.replaceState(null, '', '#' + mode + '/' + page); } catch (e) {}
-    openA.href = 'app/' + page;
     if (sel.value !== page) sel.value = page;
   }
   function fit() {

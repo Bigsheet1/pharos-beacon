@@ -6,7 +6,7 @@ Cocok untuk: list, form, detail, dashboard, modal, drawer filter, sampai memvisu
 
 > ⚠️ **Internal only.** Repo ini private dan berisi design internal Exodus. Jangan bagikan file skill atau hasil mockup ke luar tim.
 
-**Versi terbaru: `v1.0.0`** · [Riwayat versi](#riwayat-versi)
+**Versi terbaru: `v1.4.2`** · [Riwayat versi](#riwayat-versi)
 
 ---
 
@@ -398,6 +398,12 @@ Untuk usulan perubahan, hubungi maintainer supaya semua anggota tim tetap memaka
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| **v1.4.2** | 15 Des 2026 | Perbaikan segmented control: penanda opsi aktif kini pas untuk 3 opsi atau lebih dan untuk opsi aktif selain yang pertama (sebelumnya kelebihan lebar dan tetap di kiri). |
+| **v1.4.1** | 15 Des 2026 | Satu tombol sekunder di header pindah ke baris sendiri di bawah judul di HP/tablet. Tabel yang bisa digeser ke samping kini punya scrollbar tipis dan pudar di tepi kanan. |
+| **v1.4.0** | 15 Des 2026 | Render ulang dari web-dashboard-template dan mantine-themes 2.9.0. Template form autosave, PageToolbar, kondisi data (memuat, kosong, tanpa hasil, gagal), halaman error 404/403/500, dan banner hanya-lihat/offline. |
+| **v1.3.0** | 15 Des 2026 | Ukuran modal mengikuti isi (sm/md/lg/xl, maks 780 px) dan jarak mengikuti aturan mantine-themes (isi modal → tombol 24, antartombol 12, toolbar → tabel 12). Script `upgrade_v13.py` untuk prototipe lama. |
+| **v1.2.0** | 13 Des 2026 | Panduan keputusan layout (tab vs grid, ringkasan di atas tab, stepper approval, wizard) dan komponen `timeline` untuk progres approval. |
+| **v1.1.0** | 11 Des 2026 | 23 template halaman dari web-dashboard-template (kanban, kalender, wizard, laporan, pengaturan, approval, dsb.) dan komponen baru: FileDropzone, DateRangePicker, ConfirmDialog, SheetModal, BulkActionBar, GlobalSearch. |
 | **v1.0.0** | 4 Des 2026 | Rilis pertama Pharos Beacon (penerus `exodus-prototype`). Pratinjau Desktop / Mobile / Keduanya, resep layout per menu dari kode exodus-fe, pola mobile asli (toolbar HP, DataCard, bar bawah, BulkActionBar, bottom sheet), pengecekan tampilan otomatis di 3 lebar layar. |
 
 Detail teknis tiap versi ada di bagian *Riwayat versi* pada [`SKILL.md`](skills/pharos-beacon/SKILL.md).
@@ -473,7 +479,7 @@ Tim produk tidak bisa membuka README ini, jadi pasang panduan singkat ini sebaga
 ```
 📌 Pharos Beacon: skill Claude untuk mockup halaman Exodus
 
-Versi terbaru: v1.0.0 → <link ke pengumuman rilis terbaru>
+Versi terbaru: v1.4.2 → <link ke pengumuman rilis terbaru>
 
 Pasang di Claude Chat (sekali saja, tanpa akun GitHub):
 1. Settings → Capabilities: nyalakan "Create and edit files" dan "Artifacts"

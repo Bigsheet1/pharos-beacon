@@ -8,7 +8,7 @@ Usage:
   python new_page.py <template> <output.html> [--title "Judul"] [--active "Label menu"]
 
 Template: list, list-summary, list-grouped-header, list-simple, list-insight,
-          detail, detail-tabs, form, dashboard
+          detail, detail-tabs, form, dashboard, dan dt-* (lihat references/dashboard-template.md)
 Label menu = aria-label item navbar, misalnya: Dashboard, Outlet, Produk, Zona,
   Customer, Karyawan, Cost Monitoring, Tagging Produk, Sales, Sales Target,
   Stock Tracker, Klaim Sales, KPI Personil, Kunjungan, Geotagging, B2B Helper,
