@@ -23,7 +23,7 @@ CSS = (ROOT / 'assets' / 'exodus-mantine.css').read_text(encoding='utf-8')
 CSS_CLASSES = set(re.findall(r'\.(-?[_a-zA-Z][\w-]*)', CSS))
 # Class penanda Mantine yang memang tidak punya aturan CSS (static class / hook / BEM statis)
 STATIC = re.compile(r'^(mantine-[A-Za-z]+-[A-Za-z]+|mantine-focus-auto|mantine-active|mantine-(visible|hidden)-from-\w+|'
-                    r'tabler-icon(-[\w-]+)?|__m__-[\w-]+|right-scroll-bar-position|proto-[\w-]+)$')
+                    r'tabler-icon(-[\w-]+)?|__m__-[\w-]+|right-scroll-bar-position|proto-[\w-]+|recharts-[\w-]+|xAxis|yAxis)$')
 
 
 def main() -> None:
@@ -45,7 +45,7 @@ def main() -> None:
         err.append('Ada script eksternal atau framework CSS lain.')
 
     used = Counter(c for attr in re.findall(r'\sclass="([^"]*)"', html) for c in attr.split())
-    PREFIX = re.compile(r'^(m_[0-9a-f]+|pharos-[\w-]+|mantine-[\w-]+|[A-Za-z]+-module__\w+|proto-[\w-]+|tabler-icon(-[\w-]+)?|__m__-[\w-]+|right-scroll-bar-position)$')
+    PREFIX = re.compile(r'^(m_[0-9a-f]+|pharos-[\w-]+|mantine-[\w-]+|[A-Za-z]+-module__\w+|proto-[\w-]+|tabler-icon(-[\w-]+)?|__m__-[\w-]+|right-scroll-bar-position|recharts-[\w-]+|xAxis|yAxis)$')
     unknown = sorted(c for c in used if (c not in CSS_CLASSES and not STATIC.match(c)) or not PREFIX.match(c))
     if unknown:
         err.append('Class tidak dikenal atau bukan class Mantine/Pharos (dikarang, atau utilitas Tailwind): ' + ', '.join(unknown[:30]))

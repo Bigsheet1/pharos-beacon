@@ -11,6 +11,7 @@ semantik yang diubah. Pakai di file spec pendek:
 Daftar ikon: python exo.py --icons. Contoh lengkap: references/exo-api.md.
 """
 import itertools
+import html
 import re
 import sys
 from pathlib import Path
@@ -184,7 +185,29 @@ def empty():
 
 
 # ------------------------------------------------------------------ layout
+def _is_toolbar(h):
+    return ('DataToolbar-module__' in h[:600] or 'BulkActionBar-module__' in h[:300]) and 'mantine-Table-' not in h
+
+
+def _is_data(h):
+    return 'mantine-Table-' in h or 'DataCard' in h
+
+
 def stack(*children, gap='md', align='stretch'):
+    """Stack. Toolbar data yang langsung diikuti tabel/kartu otomatis dibungkus Stack gap sm (12), Rules 12:
+    "Toolbar data -> tabel atau kartu 12", sementara blok halaman lain tetap md (16)."""
+    kids = [c for c in children if c]
+    if gap != 'sm':
+        out, i = [], 0
+        while i < len(kids):
+            if i + 1 < len(kids) and _is_toolbar(kids[i]) and _is_data(kids[i + 1]):
+                out.append(stack(kids[i], kids[i + 1], gap='sm'))
+                i += 2
+            else:
+                out.append(kids[i])
+                i += 1
+        kids = out
+    children = kids
     return (f'<div class="m_6d731127 mantine-Stack-root" style="--stack-gap: var(--mantine-spacing-{gap}); --stack-align: {align}; '
             f'--stack-justify: flex-start;">' + ''.join(children) + '</div>')
 
@@ -325,7 +348,7 @@ def header(title, actions=(), back=None, badge_html=None, meta=None, back_href='
     'md' (< 992px, HP + tablet) untuk Buat ... di daftar dan Batal/Ajukan di form; 'sm' (< 768px) untuk aksi detail.
     Lebih dari 2 aksi bawah: dua terakhir di bar (keputusan paling kanan), sisanya di tombol "Lainnya".
     bottom_bar=False: bar bawah tidak dirender (misalnya selama bulk_bar tampil), aksi tetap di header desktop.
-    Tepat satu aksi sekunder di actions (Ekspor, Info approval): di bawah 992px pindah ke samping judul sebagai tombol sm (36px)."""
+    Tepat satu aksi sekunder di actions (Ekspor, Info approval): di bawah 992px pindah ke baris sendiri di bawah judul + meta, rata kiri, tombol sm (36px), seperti PageHeader mantine-themes. Jangan pakai untuk aksi yang isinya sudah ada di tab halaman yang sama (mis. Log status + tab Log status)."""
     _, h = _first(_tpl('detail'), r'<div class="pharos-Jbvjba-root')
     if back:
         h = _rep(h, '>Entertainment</div>', '>' + _esc(back) + '</div>')
@@ -353,9 +376,11 @@ def header(title, actions=(), back=None, badge_html=None, meta=None, back_href='
     elif len(acts) <= 1:  # semua aksi pindah (samping judul / bar bawah): baris aksi ikut hilang
         below = ('sm' if bottom_below == 'sm' else 'md') if hide else 'md'
         out = out.replace('class="pharos-Jbvjba-actions', f'class="proto-hide-below-{below} pharos-Jbvjba-actions', 1)
-    if single:
-        ts, tg = _enclosing(out, '</h5>', 'div', lambda e: 'mantine-Group-root' in e[:120])
-        out = _cut(out, ts, tg, tg[:-6] + _small_button(actions[0]) + '</div>')
+    if single:  # PageHeader mantine-themes: di HP aksi di baris sendiri di bawah judul + meta, mulai dari kiri
+        ss, stk = _enclosing(out, '</h5>', 'div', lambda e: 'mantine-Stack-root' in e[:120])
+        row = ('<div class="mantine-hidden-from-md" style="margin-top: var(--mantine-spacing-sm);">'
+               + _small_button(actions[0]) + '</div>')
+        out = _cut(out, ss, stk, stk[:-6] + row + '</div>')
     if bottom and bottom_bar:
         out += mobile_bar(*bottom, below=bottom_below)
     return out
@@ -382,7 +407,6 @@ def _small_button(b):
     op = re.search(r'data-proto-open="[^"]*"', b)
     if op:
         sm = sm.replace('<button', f'<button {op.group(0)}', 1)
-    sm = sm.replace('style="', 'style="margin-left: auto; ', 1)
     return _add_class(sm, 'mantine-hidden-from-md')
 
 
@@ -552,8 +576,29 @@ def data_list(items, columns=1):
     return open_dl + ''.join(out) + '</dl>'
 
 
-def summary(cells):
-    """Summary card (satu Paper, sel dipisah garis). cells: [(label, nilai, keterangan)]; maksimal 4 per baris."""
+def summary_footer(items, root_html=None):
+    """Kaki SummaryCard (pola "Lihat n metrik lain" web-dashboard-template, kelas .more): baris link sm + chevron
+    di dalam kartu, dipisah garis. items: [(label, open_id)] atau [(label, None, href)]; 1-2 item (lebih: pindah ke halaman)."""
+    assert 1 <= len(items) <= 2, 'kaki SummaryCard memuat 1-2 aksi; aksi lain taruh di header halaman'
+    src = root_html or _first(_tpl('list-summary'), r'<div class="SummaryCard-module__\w+__root')[1]
+    h = re.search(r'SummaryCard-module__(\w+?)__root', src).group(1)
+    a = re.sub(r'^<a href="[^"]*"', '<span', link('X')).replace('</a>', '</span>')
+    chev = re.sub(r'(width|height)="\d+"', r'\1="16"', icon('chevron-right'), count=2)
+    out = ''
+    for it in items:
+        label, open_id = it[0], it[1]
+        href = it[2] if len(it) > 2 else None
+        inner = a.replace('>X</span>', '>' + _esc(label) + '</span>') + chev
+        cls = f'mantine-focus-auto SummaryCard-module__{h}__more m_87cf2631 mantine-UnstyledButton-root'
+        out += (f'<a href="{href}" class="{cls}">' + inner + '</a>') if href else \
+               (f'<button type="button" data-proto-open="{open_id}" class="{cls}">' + inner + '</button>')
+    return f'<div class="proto-summary-footer" data-count="{len(items)}">' + out + '</div>'
+
+
+def summary(cells, footer=()):
+    """Summary card (satu Paper, sel dipisah garis). cells: [(label, nilai, keterangan)]; maksimal 4 per baris.
+    footer: aksi yang membuka rincian angka di kartu ini, [(label, open_id)] atau [(label, None, href)], maks 2.
+    Tampil sebagai baris link + chevron di kaki kartu (pola SummaryCard .more), bukan tombol di bawah kartu."""
     _, s = _first(_tpl('list-summary'), r'<div class="SummaryCard-module__\w+__root')
     _, g = _first(s, r'<div class="SummaryCard-module__\w+__grid')
     cell_src = [_elem_at(g, m.start()) for m in re.finditer(r'<div class="SummaryCard-module__\w+__cell"', g)]
@@ -570,7 +615,7 @@ def summary(cells):
         out.append(e)
     g_open = re.sub(r'data-count="\d+"', f'data-count="{len(cells)}"', re.match(r'<div[^>]*>', g).group(0)).replace(' data-hero="true"', '')
     s_open = re.match(r'<div[^>]*>', s).group(0)
-    return s_open + g_open + ''.join(out) + '</div></div>'
+    return s_open + g_open + ''.join(out) + '</div>' + (summary_footer(list(footer), s) if footer else '') + '</div>'
 
 
 # ------------------------------------------------------------------ toolbar
@@ -632,7 +677,7 @@ def toolbar(search='Cari', filter=True, status=None, period=None, actions=(), vi
 
 
 # ------------------------------------------------------------------ tabel data
-def table(columns, rows, select=False, row_action=None, footer=None, cards=True):
+def table(columns, rows, select=False, row_action=None, footer=None, cards=True, state=None, state_text=None):
     """Tabel data app di dalam Card (header lengket, zebra, kolom pertama beku).
     columns: [(label, 'left'|'right', sortable)] atau string label. Kolom pertama = judul baris (link + keterangan).
     rows: list sel. Sel: str | (utama, keterangan) | html | None. Kolom pertama: (id, keterangan[, href]) jadi link;
@@ -640,6 +685,11 @@ def table(columns, rows, select=False, row_action=None, footer=None, cards=True)
           Baris boleh dict {'cells': [...], 'checked': True, 'action': html}.
     select: kolom checkbox. row_action: fungsi(baris_ke) -> html, atau None.
     footer: (ditampilkan, total, satuan), misalnya (7, 7, 'pengajuan').
+    state: kondisi data (web-dashboard-template, keputusan 14 Des 2026): 'memuat' (baris skeleton sesuai bentuk kolom +
+    TableFooter loading; kartu skeleton di HP), 'kosong' (Belum ada data), 'tanpa-hasil' (hasil filter kosong + Reset filter),
+    'gagal' (Gagal dimuat + Coba lagi). Header tetap; kondisi kosong/gagal tanpa total dan TableFooter.
+    Teks ikut satuan footer ("Belum ada pengajuan", "Memuat pengajuan"); state_text=(judul, keterangan, tombol) untuk menimpa.
+    Tombol "Tambah ..." di Belum ada data hanya untuk peran yang boleh menambah: state_text=(judul, keterangan, None) menghapusnya.
     cards: di layar < 768px (sm, useDataView exodus-fe) tabel diganti kartu ala DataCard: badge status + keterangan di
     baris atas, judul 16/700 yang membuka detail (seluruh kartu bisa diketuk), keterangan, lalu pasangan label/nilai."""
     L = _tpl('list')
@@ -776,7 +826,86 @@ def table(columns, rows, select=False, row_action=None, footer=None, cards=True)
         body = stack(top, ident, data_list(pairs, columns=2), gap='sm')
         items.append(_add_class(card(body), 'DataCard-module___rk3WW__root').replace('class="', 'data-interactive="true" class="', 1))
     mobile = stack(*items, make_footer(mobile=True) if footer else '', gap='sm')
+    if state:
+        return _table_state(f'<div class="mantine-visible-from-sm">{desktop}</div><div class="mantine-hidden-from-sm">{mobile}</div>',
+                            state, columns, select, row_action, len(rows) or 5, footer[2] if footer else 'data', state_text)
     return f'<div class="mantine-visible-from-sm">{desktop}</div><div class="mantine-hidden-from-sm">{mobile}</div>'
+
+
+TABLE_STATES = {'memuat': None, 'kosong': 'Belum ada data', 'tanpa-hasil': 'Tidak ada hasil filter', 'gagal': 'Gagal dimuat'}
+
+
+def _state_copy(h, noun, state, state_text):
+    """Teks kondisi dari template (klaim) diganti ke entitas modul."""
+    N = noun[:1].upper() + noun[1:]
+    h = h.replace('Klaim biaya lapangan yang diajukan tim sales akan muncul di sini.', f'{N} yang dibuat akan muncul di sini.')
+    h = h.replace('>Memuat klaim<', f'>Memuat {noun}<').replace('Belum ada klaim', f'Belum ada {noun}').replace('Tambah klaim', f'Tambah {noun}')
+    h = h.replace('Tidak ada klaim yang cocok', f'Tidak ada {noun} yang cocok').replace('Klaim gagal dimuat', f'{N} gagal dimuat')
+    if state_text:
+        title, desc, btn = (list(state_text) + [None, None])[:3]
+        h = re.sub(r'(<h3[^>]*>)[^<]*(</h3>)', lambda m: m.group(1) + _esc(title) + m.group(2), h) if title else h
+        h = re.sub(r'(mantine-EmptyState-description"[^>]*>)[^<]*', lambda m: m.group(1) + _esc(desc), h) if desc else h
+    return h
+
+
+def _table_state(html, state, columns, select, row_action, nrows, noun='data', state_text=None):
+    """Ganti isi tbody (desktop) dan kartu (HP) dengan markup kondisi dari katalog web-dashboard-template."""
+    if state not in TABLE_STATES:
+        raise ValueError(f'state tabel "{state}" tidak ada. Pilihan: ' + ', '.join(TABLE_STATES))
+    d0 = html.find('<div class="mantine-visible-from-sm">'); d = _elem_at(html, d0)
+    m0 = html.find('<div class="mantine-hidden-from-sm">', d0 + len(d)); m = _elem_at(html, m0)
+    tb = re.search(r'<tbody[^>]*>.*</tbody>', d, flags=re.S).group(0)
+    tb_open = re.match(r'<tbody[^>]*>', tb).group(0)
+    ncol = len(re.findall(r'<th[ >]', d[:d.find('<tbody')]))
+    # footer Exodus (TableFooter) dibuang dari versi desktop: kosong/gagal tanpa footer, memuat pakai footer loading katalog
+    fm = re.search(r'<div class="[^"]*TableFooter-module__\w+__root', d)
+    if fm:
+        fe = _elem_at(d, fm.start())
+        d = d.replace(fe, '', 1)
+    if state == 'memuat':
+        cat = _cat('Tabel memuat')
+        row = re.search(r'<tr[^>]*>.*?</tr>', cat[cat.find('<tbody'):], flags=re.S).group(0)
+        tds = re.findall(r'<td[^>]*>.*?</td>', row, flags=re.S)
+        ctrl, title, text, badge, right, acts = tds[0], tds[1], tds[2], tds[3], tds[4], tds[6]
+        tr_open = re.match(r'<tr[^>]*>', row).group(0)
+        cols = [(c, 'left') if isinstance(c, str) else (c[0], c[1] if len(c) > 1 else 'left') for c in columns]
+        one = ''.join(([ctrl] if select else []) +
+                      [title if i == 0 else (right if a == 'right' else (badge if re.search(r'status', l, re.I) else text))
+                       for i, (l, a) in enumerate(cols)] + ([acts] if row_action else []))
+        body = ''.join(tr_open + (one if k == 0 else re.sub(r'<span class="m_515a97f8 mantine-VisuallyHidden-root" role="status">[^<]*</span>', '', one)) + '</tr>'
+                       for k in range(min(nrows, 10)))
+        if not select:  # status pembaca layar ada di sel kontrol; pindahkan ke sel pertama
+            body = body.replace(title, title.replace('<div aria-hidden="true">', '<span class="m_515a97f8 mantine-VisuallyHidden-root" role="status">Memuat klaim</span><div aria-hidden="true">', 1), 1)
+        d = d.replace(tb, tb_open + body + '</tbody>', 1).replace('<table class=', '<table aria-busy="true" class=', 1)
+        tf = re.search(r'<div class="TableFooter-module__\w+__root".*', cat, flags=re.S)
+        if tf:  # TableFooter loading di dalam Card tabel (inset), setelah ScrollContainer
+            foot = _elem_at(cat, tf.start())
+            cm = re.search(r'<div class="[^"]*mantine-Card-root', d)
+            card = _elem_at(d, cm.start())
+            d = d.replace(card, card[:card.rfind('</div>')] + foot + '</div>', 1)
+        mob = _cat('Kartu memuat HP')
+        # label "Memuat ..." dipindah ke luar DataCardGrid: di repo `.root > *` memberinya lebar 100% (scroll samping di HP)
+        vh = re.search(r'<span class="m_515a97f8 mantine-VisuallyHidden-root" role="status">[^<]*</span>', mob)
+        if vh:
+            g = re.search(r'<div class="[^"]*DataCardGrid-module', mob)
+            mob = mob.replace(vh.group(0), '', 1)
+            mob = mob[:g.start()] + vh.group(0) + mob[g.start():]
+    else:
+        label = TABLE_STATES[state]
+        tr = _cat('Baris tabel ' + label)
+        if state == 'kosong' and state_text and len(state_text) > 2 and state_text[2] is None:  # peran yang tidak boleh menambah
+            tr = re.sub(r'<div class="[^"]*mantine-EmptyState-actions.*?</div>', '', tr, count=1, flags=re.S)
+        tr = re.sub(r'colspan="\d+"', f'colspan="{ncol}"', tr, count=1)
+        d = d.replace(tb, tb_open + tr + '</tbody>', 1)
+        d = re.sub(r'<tfoot.*?</tfoot>', '', d, flags=re.S)
+        mob = _cat('Kartu HP ' + label)
+    mob_inner = mob[mob.find('>') + 1:mob.rfind('</div>')] if mob.startswith('<div class="mantine-hidden-from-sm">') else mob
+    if state == 'kosong' and state_text and len(state_text) > 2 and state_text[2] is None:
+        mob_inner = re.sub(r'<button[^>]*>.*?</button>', '', mob_inner, count=1, flags=re.S)
+    m = '<div class="mantine-hidden-from-sm">' + _uniq(mob_inner) + '</div>'
+    d = _state_copy(d, noun, state, state_text)
+    m = _state_copy(m, noun, state, state_text)
+    return html[:d0] + d + html[d0 + len(_elem_at(html, d0)):m0] + m + html[m0 + len(_elem_at(html, m0)):]
 
 
 def simple_table(columns, rows):
@@ -867,13 +996,61 @@ def segmented(label, options, active=0, required=True):
     out = ''
     for i, o in enumerate(options):
         c = on if i == active else off
+        # id/for per opsi dibuat unik (sebelum v1.2 opsi ke-3 dst. memakai id yang sama)
+        c = re.sub(r'(\s(?:id|for)=")([^"]+)"', lambda m, i=i: f'{m.group(1)}{m.group(2)}-o{i}"', c)
         out += re.sub(r'(mantine-SegmentedControl-innerLabel"[^>]*>)[^<]*', lambda m: m.group(1) + _esc(o), c, count=1)
     head = seg[:seg.find(ctrls[0])]
+    # Indikator (FloatingIndicator) di template berukuran px tetap dari tangkapan 2 opsi, opsi pertama aktif.
+    # Lebar = 1/n lebar kontrol (dikurangi padding 4 px kiri-kanan), geser 100% lebarnya per opsi (sebelum v1.4.2: salah untuk ≥ 3 opsi dan active > 0).
+    head = re.sub(r'transform: translateY\(4px\) translateX\([^)]*\); width: [\d.]+px;',
+                  f'transform: translateY(4px) translateX(calc(4px + {active} * 100%)); width: calc((100% - 8px) / {len(options)});', head, count=1)
+    assert 'width: calc((100% - 8px)' in head, 'segmented: style indikator di template berubah, sesuaikan regex'
     lab2 = re.sub(r'(<label[^>]*>)[^<]*', lambda m: m.group(1) + _esc(label), lab, count=1)
     if not required:
         lab2 = re.sub(r'<span class="m_78a94662[^"]*"[^>]*> \*</span>', '', lab2)
     return _uniq(stack(lab2 + head + out + '</div>', gap='xs'))
 
+
+
+_BADGE_BG = '--mantine-color-warning-light'
+
+
+def timeline(steps):
+    """Stepper vertikal (Mantine Timeline, dari template dt-approval-workflow) untuk progres approval atau riwayat berurutan.
+    steps: [(state, judul, badge, baris1, baris2)]; state 'done' (lewat, garis biru), 'now' (sedang berjalan), 'todo' (belum).
+    badge: None atau (label, warna) dengan warna success/warning/critical/info/neutral. baris2 boleh None.
+    Contoh: timeline([('done', 'Diajukan', None, 'KEVIN YOHAN (L250446)', '2 Des 2026, 08.53'),
+                      ('done', 'ASM', ('Disetujui', 'success'), 'DEWI ANGGRAINI (L250300)', '2 Des 2026, 11.25'),
+                      ('now', 'NSM', ('Menunggu', 'warning'), 'HENDRA KUSUMA (L100005)', 'Sejak 2 Des 2026 · idle 2 hari'),
+                      ('todo', 'FIC', None, 'ERIYANTO (L250345)', None)])"""
+    T = _tpl('dt-approval-workflow')
+    _, root = _first(T, r'<div class="[^"]*mantine-Timeline-root')
+    its = [m.start() for m in re.finditer(r'<div class="[^"]*mantine-Timeline-item"', root)]
+    head, item = root[:its[0]], _elem_at(root, its[2])  # item 3: judul + badge + dua baris
+    out = ''
+    for state, title, bd, l1, l2 in steps:
+        if state not in ('done', 'now', 'todo'):
+            raise ValueError(f"state '{state}' tidak dikenal. Pilihan: done, now, todo")
+        it = item.replace(' data-active="true"', '').replace(' data-line-active="true"', '')
+        if state != 'todo':
+            it = it.replace('mantine-Timeline-item"', 'mantine-Timeline-item"' + (' data-line-active="true"' if state == 'done' else '') + ' data-active="true"', 1)
+            it = it.replace('data-align="left"', 'data-align="left" data-active="true"', 1)
+        it = it.replace('>Persetujuan Finance<', f'>{_esc(title)}<', 1)
+        if bd:
+            it = it.replace('>Perlu tindakan<', f'>{_esc(bd[0])}<', 1).replace(_BADGE_BG, f'--mantine-color-{bd[1]}-light').replace(
+                '--mantine-color-warning-light-color', f'--mantine-color-{bd[1]}-light-color')
+        else:
+            b0 = it.find('<div class="m_347db0ec mantine-Badge-root')
+            it = it.replace(_elem_at(it, b0), '', 1)
+        it = it.replace('>Menunggu keputusan Anda<', f'>{_esc(l1)}<', 1)
+        k = it.find('>Sejak 13 Sep 2026, 09.00<')
+        if l2:
+            it = it.replace('>Sejak 13 Sep 2026, 09.00<', f'>{_esc(l2)}<', 1)
+        else:
+            pi = it.rfind('<p class', 0, k)
+            it = it[:pi] + it[it.find('</p>', pi) + 4:]
+        out += it
+    return _uniq(head + out + '</div>')
 
 def dropzone(label, hint='PNG, JPG, GIF atau PDF, maksimal 5 MB', required=True):
     F = _tpl('form')
@@ -911,13 +1088,176 @@ def accordion(items):
     return acc[:acc.find(item)] + out + '</div>'
 
 
+# ------------------------------------------------------------------ web-dashboard-template v1.4
+def _svg16(name):
+    if not name:
+        return None
+    return re.sub(r'(width|height)="\d+"', r'\1="16"', icon(name), count=2)
+
+
+def _set_btn(btn, label, ic):
+    btn = re.sub(r'(mantine-Button-label"[^>]*>)[^<]*(<)', lambda m: m.group(1) + _esc(label) + m.group(2), btn, count=1)
+    sec = re.search(r'<span class="[^"]*mantine-Button-section" data-position="left">(<svg.*?</svg>)</span>', btn, flags=re.S)
+    if sec:
+        btn = btn.replace(sec.group(1), _svg16(ic), 1) if ic else btn.replace(sec.group(0), '', 1).replace(' data-with-left-section="true"', '', 1)
+    return btn
+
+
+def page_toolbar(actions, id_='semua-aksi'):
+    """PageToolbar web-dashboard-template: alat untuk seluruh halaman (impor, cetak, unduh template) di bawah header.
+    actions: [(label, ikon_tabler)] atau (label, ikon, 'critical') untuk aksi destruktif (selalu terakhir, light merah)
+    atau (label, ikon, 'disabled', alasan). Tanpa primary; Ekspor daftar tetap di toolbar data, bukan di sini.
+    Desktop: baris tombol default (membungkus, tidak disembunyikan). HP: satu tombol "Semua aksi (n)" membuka sheet;
+    satu aksi saja tampil apa adanya. Mengembalikan (html, overlay). Letakkan html DI ANTARA header dan stack isi,
+    bukan di dalam stack: komponen ini membawa margin bawah 16 sendiri (header -> toolbar 16, toolbar -> isi 16):
+        main = header(...) + pt + stack(...)"""
+    acts = [tuple(a) + (None, None)[:4 - len(a)] if len(a) < 4 else tuple(a) for a in actions]
+    acts = sorted(acts, key=lambda a: a[2] == 'critical')
+    cat, sheet = _cat('PageToolbar (aksi'), _cat('PageToolbar sheet HP')
+    _, grp = _first(cat, r'<div class="[^"]*mantine-Group-root mantine-visible-from-sm"')
+    base = _elem_at(grp, grp.find('<button'))
+    sb = [_elem_at(sheet, m.start()) for m in re.finditer(r'<div class="m_6d731127 mantine-Stack-root"[^>]*><button', sheet)]
+    s_norm, s_dis, s_crit = sb[0], next(x for x in sb if 'data-disabled="true"' in x), next(x for x in sb if 'data-variant="light"' in x)
+    desk = ''
+    for label, ic, kind, why in acts:
+        if kind == 'critical':
+            b = _elem_at(s_crit, s_crit.find('<button')).replace(' data-block="true"', '').replace(' justify="flex-start"', '')
+        elif kind == 'disabled':
+            b = _elem_at(s_dis, s_dis.find('<button')).replace(' data-block="true"', '').replace(' justify="flex-start"', '')
+            b = b.replace('<button ', f'<button title="{_esc(why or "")}" ', 1)
+        else:
+            b = base
+        desk += _uniq(_set_btn(b, label, ic))
+    desk = re.match(r'<div[^>]*>', grp).group(0) + desk + '</div>'
+    _, mob = _first(cat, r'<div class="mantine-hidden-from-sm"')
+    if len(acts) == 1:
+        mob = '<div class="mantine-hidden-from-sm">' + _uniq(re.sub(r'<button ', '<button data-block="true" ', desk[desk.find('<button'):desk.rfind('</div>')], count=1)) + '</div>'
+        overlay = ''
+    else:
+        mob = mob.replace('data-proto-open="semua-aksi"', f'data-proto-open="{id_}"').replace('Semua aksi (3)', f'Semua aksi ({len(acts)})')
+        items, div = '', re.search(r'<div class="[^"]*mantine-Divider-root[^>]*></div>', sheet).group(0)
+        for k, (label, ic, kind, why) in enumerate(acts):
+            src = s_crit if kind == 'critical' else s_dis if kind == 'disabled' else s_norm
+            it = _set_btn(src, label, ic)
+            if kind == 'disabled':
+                it = re.sub(r'(<p [^>]*>)[^<]*(</p>)', lambda m: m.group(1) + _esc(why or '') + m.group(2), it, count=1)
+            if kind == 'critical' and (k == 0 or acts[k - 1][2] != 'critical'):
+                items += div
+            items += _uniq(it)
+        _, lst = _first(sheet, r'<div class="m_6d731127 mantine-Stack-root"[^>]*><div class="m_6d731127 mantine-Stack-root"[^>]*><button')
+        overlay = sheet.replace(lst, re.match(r'<div[^>]*>', lst).group(0) + items + '</div>', 1).replace('data-proto-modal="semua-aksi"', f'data-proto-modal="{id_}"')
+        overlay = _uniq(overlay)
+    wrap = re.match(r'<div[^>]*>', cat).group(0)
+    return wrap + desk + mob + '</div>', overlay
+
+
+def read_only_notice(message=None):
+    """ReadOnlyNotice: sekali di bawah header untuk peran yang hanya melihat; aksi yang tak bisa dipakai disembunyikan."""
+    h = _uniq(_cat('ReadOnlyNotice'))
+    if message:
+        h = re.sub(r'(mantine-Alert-label">)[^<]*', lambda m: m.group(1) + _esc(message), h, count=1)
+    return h
+
+
+def offline_banner():
+    """OfflineBanner: banner pertama di isi halaman saat offline (form autosave)."""
+    return _uniq(_cat('OfflineBanner'))
+
+
+def autosave_status(kind='saved'):
+    """AutosaveStatus: 'saving' | 'saved' | 'error'. Letaknya di kiri baris aksi, Ajukan di kanan (form_actions)."""
+    key = {'saving': 'AutosaveStatus menyimpan', 'saved': 'AutosaveStatus tersimpan', 'error': 'AutosaveStatus gagal'}
+    if kind not in key:
+        raise ValueError('autosave_status: saving | saved | error')
+    return _uniq(_cat(key[kind]))
+
+
+def form_actions(left, *buttons):
+    """Baris aksi form autosave (template autosave-form): status kiri (autosave_status(), kosong '' sebelum simpan
+    pertama), tombol kanan, satu baris juga di HP. Taruh sebagai anak TERAKHIR form_card: jarak dari field terakhir
+    jadi 24 (16 gap + 8), tanpa Divider (Rules 44). Header form memakai meta "Isian tersimpan otomatis di perangkat
+    ini sampai diajukan." Jangan ada tombol "Simpan draft" di form autosave."""
+    g = group(left, group(*buttons, gap='sm', wrap='nowrap'), justify='space-between', wrap='nowrap')
+    return g.replace('<div class="m_4081bf90 mantine-Group-root" style="', '<div class="m_4081bf90 mantine-Group-root" style="margin-top: var(--mantine-spacing-xs); ', 1)
+
+
+def error_state(kind='404', title=None, description=None, action=None):
+    """ErrorState untuk satu record: '404' tidak ditemukan, '403' tanpa akses (Minta akses), '500' gagal dimuat (Coba lagi).
+    Tanpa tab dan aksi halaman; header tetap menyisakan jalan kembali."""
+    key = {'404': 'ErrorState 404', '403': 'ErrorState 403', '500': 'ErrorState 500'}
+    if kind not in key:
+        raise ValueError('error_state: 404 | 403 | 500')
+    h = _uniq(_cat(key[kind]))
+    if title:
+        h = re.sub(r'(mantine-EmptyState-title"[^>]*>)[^<]*', lambda m: m.group(1) + _esc(title), h, count=1)
+    if description:
+        h = re.sub(r'(mantine-EmptyState-description"[^>]*>)[^<]*', lambda m: m.group(1) + _esc(description), h, count=1)
+    if action:  # label tombol (404: "Kembali ke <daftar>", 403: "Minta akses", 500: "Coba lagi")
+        h = re.sub(r'(mantine-Button-label"[^>]*>)[^<]*', lambda m: m.group(1) + _esc(action), h, count=1)
+    return h
+
+
 # ------------------------------------------------------------------ overlay
-def modal(id_, title, body, buttons):
-    """Dialog. Dibuka tombol ber-open=id_. body: html; buttons: html tombol (pakai close=True)."""
+# Rules 27 (mantine-themes docs/rules/overlays.md): xl 780 px = batas maksimal; theme memotong size di atasnya.
+MODAL_SIZES = {'xs': '320 px, konfirmasi', 'sm': '380 px, konfirmasi (ConfirmDialog)', 'md': '440 px, form 1-5 field/pilihan/info',
+               'lg': '620 px, form 2 kolom/tabel kecil', 'xl': '780 px, BATAS MAKSIMAL'}
+
+
+MODAL_PX = [('sm', 380), ('md', 440), ('lg', 620), ('xl', 780)]
+
+
+def _table_px(t):
+    """Perkiraan lebar tabel: per kolom, teks terpanjang (satu baris) x ±7,5 px + padding sel."""
+    cols = {}
+    for tr in re.findall(r'<tr[ >].*?</tr>', t, flags=re.S):
+        for i, cell in enumerate(re.findall(r'<t[hd][ >].*?</t[hd]>', tr, flags=re.S)):
+            segs = [x.strip() for x in re.split(r'<[^>]+>', cell) if x.strip()]
+            w = max((len(html.unescape(x)) for x in segs), default=1) * 7.5 + 24 + (16 if 'mantine-Badge' in cell else 0)
+            cols[i] = max(cols.get(i, 0), w)
+    return sum(cols.values())
+
+
+def _modal_auto_size(body):
+    """Pilih size Modal dari isi: lebar konten yang dibutuhkan, bukan satu ukuran untuk semua."""
+    b = str(body)
+    if not b.startswith('<') or not re.search(r'<(table|dl|input|textarea|div class="[^"]*mantine-(Grid|SimpleGrid|Timeline|Tabs))', b):
+        return 'sm'  # hanya teks: konfirmasi
+    floor = 'lg' if (re.search(r'mantine-(Grid|SimpleGrid)-root', b) or '__pairs' in b) else 'md'
+    need = max([float(x) * 16 for x in re.findall(r'min-width:\s*calc\(([\d.]+)rem', b)] + [0])
+    need = max([need] + [_table_px(t) for t in re.findall(r'<table[ >].*?</table>', b, flags=re.S)])
+    need += 32 + 2  # padding body Modal + border
+    order = [k for k, _ in MODAL_PX]
+    fit = next((k for k, px in MODAL_PX if px >= need), None)
+    if fit is None:
+        print(f'PERINGATAN modal: isi butuh ±{round(need)} px > xl 780 px. Rules 27: tabel lebar/banyak kolom bukan untuk modal; '
+              'pindahkan ke halaman sendiri atau Drawer samping, atau kurangi kolom.', file=sys.stderr)
+        fit = 'xl'
+    return max(floor, fit, key=order.index)
+
+
+def modal(id_, title, body, buttons, size='auto'):
+    """Dialog. Dibuka tombol ber-open=id_. body: html; buttons: html tombol (pakai close=True).
+    size: 'auto' (dari isi) atau xs/sm/md/lg/xl, lihat MODAL_SIZES (maks xl, Rules 27). Di HP tetap bottom sheet lebar penuh.
+    Jarak (Rules 12/44, sama dengan ConfirmDialog): antarelemen isi 16 (md), isi -> baris tombol 24 (lg), antartombol 12 (sm)."""
+    if size == 'auto':
+        size = _modal_auto_size(body)
+        if size == 'sm' and len(re.findall(r'<button', buttons)) == 1 and '>Tutup<' in buttons:
+            size = 'md'  # Rules 27: info (hanya Tutup) md; sm hanya untuk konfirmasi
+    if size not in MODAL_SIZES:
+        raise ValueError(f'size modal "{size}" tidak ada. Pilihan: auto, ' + ', '.join(f'{k} ({v})' for k, v in MODAL_SIZES.items()))
     m = _cat('Modal').replace('modal-ajukan', id_)
+    var = f'var(--modal-size-{size})'
+    m = _rep(m, 'class="m_9df02822 mantine-Modal-root"', f'class="m_9df02822 mantine-Modal-root" data-size="{size}"')
+    m = _rep(m, 'style="--modal-radius:1rem;', f'style="--modal-size:{var};--modal-radius:1rem;')
     m = _rep(m, '>Ajukan entertainment<', '>' + _esc(title) + '<')
     s, p = _enclosing(m, 'Pengajuan akan dikirim ke SM', 'p')
-    m = _cut(m, s, p, body if str(body).startswith('<') else text(body))
+    b = str(body) if str(body).startswith('<') else text(body)
+    if not b.lstrip().startswith('<div class="m_6d731127 mantine-Stack-root"'):
+        b = stack(b)  # antarelemen isi 16 (md)
+    m = _cut(m, s, p, b)
+    # isi -> baris tombol 24 (lg), seperti ConfirmDialog dan aksi form (Rules 44); antartombol tetap sm (12)
+    m = _rep(m, 'class="m_5df29311 mantine-Modal-body" id="' + id_ + '-dialog-body"><div style="--stack-gap:var(--mantine-spacing-md);',
+             'class="m_5df29311 mantine-Modal-body" id="' + id_ + '-dialog-body"><div style="--stack-gap:var(--mantine-spacing-lg);')
     if len(re.findall(r'<button', buttons)) == 1 and '>Tutup<' in buttons:  # sheet informasi: tanpa Tutup di HP
         buttons = _add_class(buttons, 'proto-hide-below-sm')
     return _rep(m, '<!-- Salin Button default (Batal) lalu Button primer (Ajukan) dari katalog, beri atribut data-proto-close -->', buttons)
@@ -930,6 +1270,9 @@ def drawer_filter(fields, id_='drawer-filter', title='Filter'):
     _, pf = _first(d, r'<div class="DataToolbar-module__\w+__panelFields')
     d = d.replace(pf, re.match(r'<div[^>]*>', pf).group(0) + ''.join(fields) + '</div>', 1)
     d = d.replace('data-proto-modal="drawer-filter"', f'data-proto-modal="{id_}"').replace('>Filter</h2>', f'>{_esc(title)}</h2>')
+    # Reset + Terapkan: antartombol 12 (sm), Rules 12 "Antar tombol dalam satu baris"
+    _, ft = _first(d, r'<div class="DataToolbar-module__\w+__panelFooter')
+    d = d.replace(ft, ft.replace('var(--mantine-spacing-xs)', 'var(--mantine-spacing-sm)'), 1)
     return d
 
 
@@ -957,6 +1300,14 @@ def save(path, title, active, main, overlays=''):
 
 
 MOBILE_CSS = """
+/* Kaki SummaryCard: 1-2 link .more; 2 link = dua sel dipisah garis 1px seperti sel angka; satu kolom di kartu sempit */
+.proto-summary-footer { display: grid; grid-template-columns: repeat(var(--proto-sf-cols, 1), minmax(0, 1fr)); gap: 1px;
+  background: var(--summary-border); border-top: 1px solid var(--summary-border); }
+.proto-summary-footer[data-count="2"] { --proto-sf-cols: 2; }
+.proto-summary-footer > [class*="__more"] { border-top: 0; background: var(--mantine-color-body); cursor: pointer; text-decoration: none; color: inherit; }
+.proto-summary-footer > [class*="__more"] svg { flex: none; color: var(--mantine-color-dimmed); }
+@media (hover: hover) { .proto-summary-footer > [class*="__more"]:hover .mantine-Anchor-root { text-decoration: underline; } }
+@container (max-width: 39.99rem) { .proto-summary-footer[data-count="2"] { --proto-sf-cols: 1; } }
 /* Exodus Prototype Kit: pola mobile dari exodus-fe (CreateDiscountBar, StickyActionBar, BulkActionBar).
    Ukuran tombol, padding, dan tipografi lain tetap mengikuti CSS asli app. */
 .proto-hide { display: none !important; }
@@ -983,6 +1334,21 @@ MOBILE_CSS = """
     padding-bottom: env(safe-area-inset-bottom, 0px); }
   .proto-modal .mantine-Modal-body > .mantine-Stack-root > .mantine-Group-root:last-child > .mantine-Button-root { flex: 1 1 0; }
   body:has(.proto-mobile-bar) { padding-bottom: calc(3rem + 2 * var(--mantine-spacing-sm) + env(safe-area-inset-bottom, 0px)); }
+}
+/* Tabel yang digeser ke samping (TableScrollContainer, termasuk kolom beku): scrollbar Mantine ScrollArea digambar React
+   setelah mount, jadi tidak terekam di prototipe statis, dan viewport-nya menyembunyikan scrollbar bawaan. Akibatnya tidak ada
+   tanda bisa digeser, dan di pratinjau Mobile pada layar desktop tidak ada bar untuk ditarik. Ganti dengan scrollbar native
+   tipis (seperti Table.ScrollContainer type="native", mantine-themes Table.module.css) + pudar di tepi kanan selama masih ada
+   kolom tersembunyi (pola tepi pudar Tabs.module.css, scroll-driven; hanya tepi akhir supaya kolom beku tidak ikut pudar). */
+.mantine-TableScrollContainer-scrollContainer > .mantine-ScrollArea-viewport { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.25) transparent; }
+.mantine-TableScrollContainer-scrollContainer > .mantine-ScrollArea-viewport::-webkit-scrollbar { display: block; height: 6px; }
+.mantine-TableScrollContainer-scrollContainer > .mantine-ScrollArea-viewport::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.25); border-radius: 3px; }
+@property --proto-table-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes proto-table-fade { 0% { --proto-table-fade-end: 2.5rem; } 85% { --proto-table-fade-end: 2.5rem; } 100% { --proto-table-fade-end: 0px; } }
+@supports (animation-timeline: scroll()) {
+  .mantine-TableScrollContainer-scrollContainer > .mantine-ScrollArea-viewport {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--proto-table-fade-end)), transparent);
+    animation: proto-table-fade linear both; animation-timeline: scroll(self inline); }
 }
 """
 
