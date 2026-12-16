@@ -19,6 +19,7 @@
 | File yang dibaca/dicek | `dt-document-viewer` | Penampil dokumen + panel info |
 | Form tambah / ubah / lihat | `dt-add`, `dt-edit`, `dt-view` | Fieldset berjudul, field, aksi Batal + Simpan |
 | Form bertahap | `dt-wizard` | Stepper 3 langkah + Kembali/Lanjut |
+| Tabel lebar (banyak kolom, perlu digeser ke samping) | `dt-freeze-column` | TableScroll: checkbox + kolom identitas beku di kiri (`data-frozen="start"`, kolom beku kedua `--pharos-frozen-offset: 48px`), kolom aksi beku di kanan (`data-frozen="end"`), scrollbar selalu tampil, bayangan di tepi beku; di HP kolom identitas tidak dibekukan dan baris jadi kartu. `table()` sudah memakainya |
 | Form panjang yang diisi bertahap (laporan kunjungan, catatan) | `dt-autosave-form` | Form autosave: maks ±720 px, foto bukti (FileDropzone), Ajukan di kanan baris aksi, AutosaveStatus di kiri; tanpa "Simpan draft" |
 | Dashboard | `dt-dashboard` | Checklist onboarding (Progress), SummaryCard, AreaChart, tabel terakhir diperbarui |
 | Laporan | `dt-reports` | DateRangePicker + Ekspor, KPI berdelta, AreaChart, DonutChart, BarChart, tabel kinerja |
@@ -40,7 +41,18 @@ Kalau tidak ada yang pas, tanya dulu sebelum mengarang bentuk baru (aturan repo)
 FileDropzone (kosong, compact, satu file, error, multiple + status upload), DateRangePicker (tombol, dialog desktop, sheet HP), ConfirmDialog, SheetModal, BulkActionBar (desktop, HP), GlobalSearchTrigger + GlobalSearch (kosong, dengan hasil). Baru di v1.4: PageToolbar (desktop + tombol HP, sheet "Semua aksi"), AutosaveStatus (menyimpan, tersimpan, gagal), OfflineBanner, ReadOnlyNotice, kondisi tabel (memuat, belum ada data, tidak ada hasil, gagal; baris `data-empty` desktop + kartu HP), detail memuat (DataListSkeleton), ErrorState 404 / 403 / 500. Sebagian besar sudah punya fungsi exo (`page_toolbar`, `read_only_notice`, `offline_banner`, `autosave_status`, `form_actions`, `error_state`, `table(..., state=...)`), lihat `exo-api.md`. Dialog sudah dibungkus `data-proto-modal="id"`: taruh di `overlays`, buka dengan tombol `data-proto-open="id"` (atau `button(..., open="id")`). ConfirmDialog dan SheetModal otomatis jadi bottom sheet di HP.
 
 ## Kondisi data (keputusan 14 Des 2026, `docs/page-templates.md` repo)
-Halaman bukan hanya jalur normalnya. Tampilkan kondisi yang relevan sebagai halaman terpisah di prototype (mis. `index-memuat.html`, `index-kosong.html`) kalau user mereview alur, atau sebut sebagai TODO.
+Halaman bukan hanya jalur normalnya. **Setiap halaman yang diminta dibuat dengan happy path + kosong + gagal** (`with_states(...)`, file `<nama>-<kondisi>.html`), kecuali user story/PRD/BRD menentukan lain: ikuti dokumennya (tambah memuat/404/403/hanya-lihat/tanpa-hasil/offline, lewati yang tidak berlaku) dan sebut di balasan. Reviewer berpindah kondisi lewat pilihan Kondisi di bilah pratinjau.
+
+Isi tiap kondisi per jenis halaman (default):
+
+| Jenis halaman | Memuat (hanya bila diminta) | Kosong | Gagal |
+|---|---|---|---|
+| Daftar | Header, ringkasan (`SKELETON` di nilai), toolbar tetap; `table(..., state='memuat')` | `table(..., state='kosong')`: apa yang akan muncul + "Tambah ..." bila peran boleh (`state_text` dengan `None` untuk menghapus tombol); ringkasan berisi 0, bukan "—" | `table(..., state='gagal')` + Coba lagi; header dan toolbar tetap jalan |
+| Detail (bertab: tab pertama saja) | Header (ID tetap, tanpa badge/aksi), ringkasan dan `data_list` berisi `SKELETON`, tabel `state='memuat'` | Bagian yang belum berisi data, mis. tab Dokumen/Produk kosong: tabel `state='kosong'` di bagian itu, bagian lain normal | `header(...) + error_state('500', action='Coba lagi')`, tanpa tab dan aksi |
+| Form | Hanya form ubah (data awal dimuat): field dan ringkasan `SKELETON`, tombol Simpan disabled. Form tambah: lewati, atau pilihan dropdown yang dimuat | Field yang bergantung belum bisa diisi ("Pilih outlet dulu."), daftar item kosong dengan tombol "Tambah ..." | `alert('... gagal dikirim', 'Isian tetap tersimpan. Periksa koneksi lalu coba lagi.', 'critical')` di atas form, isian tetap terisi |
+| Dashboard | Tiap `summary` berisi `SKELETON`, chart = Skeleton setinggi chart | Periode tanpa data: angka 0 dan keterangan periode, ajakan ganti periode | Kartu yang gagal menampilkan pesan + Coba lagi; kartu lain tetap tampil |
+
+Kondisi tambahan bila dokumen menyebutnya: `tanpa-hasil` (daftar dengan cari/filter), `404`/`403` (record), `hanya-lihat` (`read_only_notice()`, aksi disembunyikan), `offline` (form autosave, `offline_banner()`).
 
 | Kondisi | Yang dilakukan halaman | Di exo |
 |---|---|---|
@@ -101,3 +113,12 @@ Tombol demo kondisi (DemoConditions, mengambang di pojok) hanya untuk review di 
 
 ## Membangun ulang
 Kalau repo berubah: `tools/dashboard-template-render/README.md` (render ulang di workspace dari `C:\Pharos\web-dashboard-template`, `mantine-themes`, `design-tokens`). Jangan dibaca untuk membuat mockup biasa.
+
+
+## TableScroll (web-dashboard-template 16 Des 2026)
+- Pengganti `Table.ScrollContainer` untuk tabel yang punya kolom `data-frozen`. Scrollbar selalu tampil; bayangan di tepi kolom beku diukur dari baris header: kiri tampil selama tabel bisa digeser (juga sebelum digeser pertama kali), kanan sampai kolom terakhir terlihat. Area tabel bisa difokus (`tabIndex=0`, `role="region"`, `aria-label`).
+- Di kit: `exo.table()` membungkus kartunya otomatis (`_table_scroll`), dan `page()` menyisipkan `TABLE_SCROLL_JS` saat halaman berisi TableScroll. Untuk blok manual dari `dt-freeze-column`, cukup pakai markupnya; script ikut tersisip otomatis dan menimpa posisi bayangan px hasil tangkapan.
+- Aturan: kolom beku hanya identitas (kiri) dan aksi (kanan); jangan bekukan kolom data lain. Di HP (< 768 px) tabel jadi kartu, tanpa kolom beku.
+
+## Kontrol interaktif di prototipe (v1.5.0)
+Perilaku diambil dari komponen repo: DataToolbar (Tampilan tabel/kartu → DataCardGrid, maks 4 kolom), DateRangePicker (SheetModal: desktop preset NavLink + 2 bulan + Batal/Terapkan, HP chip preset geser + 1 bulan, maxDate hari ini, minggu mulai Minggu), Select (Combobox, centang di kanan pilihan aktif). Markup dialog/sheet periode diambil dari katalog dan kalendernya digambar ulang oleh `CONTROLS_JS`.

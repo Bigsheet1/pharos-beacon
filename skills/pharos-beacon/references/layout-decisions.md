@@ -45,7 +45,7 @@ Jangan menampilkan rantai approval sebagai tabel atau daftar label/nilai biasa k
 ## 4. Daftar
 - **Status bukan tab.** Exodus memakai select status + chip status default per peran ("Status: Menunggu SM") dan Reset filter, bukan tab status bercount. Tab hanya kalau user meminta sebagai usulan.
 - Ringkasan angka di atas daftar hanya kalau menu sejenis memilikinya (`layouts.md`) atau angkanya dipakai untuk memprioritaskan kerja.
-- Sub-halaman satu modul (mis. PSSP: Pengajuan, Kebutuhan, Request bayar, Pembayaran, Saldo): di app tempatnya di sub-menu navbar. Kit belum punya sub-menu navbar, jadi pakai `group` tombol (aktif `light`, lain `default`) di bawah judul yang bisa turun baris di HP, dan sebut sebagai usulan/pengganti. Jangan `tabs` untuk ≥ 5 sub-halaman: terpotong di 390 px.
+- Sub-halaman satu modul (mis. PSSP: Pengajuan, Kebutuhan, Request bayar, Pembayaran, Saldo): di app tempatnya di sub-menu navbar, yang belum ada di kit. **Jangan menaruh navigasi prototipe di dalam halaman** (deretan tombol, `tabs`, atau `segmented` di bawah judul): isi layar app harus hanya desain halaman yang diinginkan, supaya tim dev tidak mengira itu komponen yang perlu dibangun. Pasang navigasinya di bilah pratinjau lewat `bundle(..., menu=[('Pengajuan', 'index.html', ['index', 'buat', 'detail-']), ('Kebutuhan', 'kebutuhan.html'), ...])`, dan sebut di balasan bahwa di app tempatnya di sub-menu navbar (TODO komponen).
 
 ## 5. Form
 | Kondisi | Layout |

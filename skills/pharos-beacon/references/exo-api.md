@@ -11,8 +11,8 @@ bundle("./out", {"index.html": DAFTAR, "detail.html": DETAIL})   # satu artifact
 ## Prototype multi-halaman (satu artifact)
 | Fungsi | Catatan |
 |---|---|
-| `bundle(outdir, {"index.html": PAGE, ...}, preview=True, mobile_width=390, desktop_width=1440)` | Menulis semua halaman + CSS bersama (light mode terkunci), menjalankan cek, memvalidasi link, dan mencetak `files` untuk `publish_files`. Default `preview=True`: halaman app masuk `app/`, dan `index.html` di akar jadi pratinjau dengan toggle **Desktop / Mobile / Keduanya** (navigasi di satu layar ikut ke layar lain, URL `#mobile/detail-X.html` bisa dibagikan). `preview=False` = halaman langsung di akar. |
-| `table(..., rows=[[("DPF...", "ket", "detail-DPF....html"), ...]])` | Kolom pertama jadi link ke detail baris itu. Setiap baris punya halaman detail sendiri (dibuat dengan fungsi dari data). |
+| `bundle(outdir, {"index.html": PAGE, ...}, preview=True, mobile_width=390, desktop_width=1440, menu=None, search=None)` | Menulis semua halaman + CSS bersama (light mode terkunci), menjalankan cek, memvalidasi link, dan mencetak `files` untuk `publish_files`. Default `preview=True`: halaman app masuk `app/`, dan `index.html` di akar jadi pratinjau dengan toggle **Desktop / Mobile / Keduanya** (navigasi di satu layar ikut ke layar lain, URL `#mobile/detail-X.html` bisa dibagikan). `preview=False` = halaman langsung di akar. | `menu=[(label, href, [awalan file]), ...]`: navigasi antar-menu/sub-halaman modul (mis. sub-menu PSSP) di bilah pratinjau, di luar kanvas app; tombol aktif ditandai dari awalan nama file (default nama file tanpa `.html`). Navigasi prototipe tidak boleh ditaruh di dalam halaman. `search` = isi meta `claude:search` pratinjau (default dari judul). `flow=[(grup, label, file), ...]`: isi dropdown pratinjau = daftar flow case berkelompok (daftar, form, detail per case); halaman lain (sub-tab, varian kondisi) disembunyikan dari dropdown.
+| `table(..., rows=[[("DPF...", "ket", "detail-menunggu-sm.html"), ...]])` | Kolom pertama jadi link ke detail **case** baris itu (satu halaman detail per case alur, bukan per baris). |
 | `tabs("Area (6)", "Sub area (13)", active=0, hrefs=None)` | Tabs navigasi; `hrefs` untuk pindah halaman. |
 | `header(..., back="DPL/DPF", back_href="index.html")` | Link kembali. |
 | `button("Buat pengajuan", "primary", href="buat.html")`, `link("Lihat", href="x.html")` | Pindah halaman. Tombol dengan `href` dirender sebagai `<a>` seperti Button component="a" di app. |
@@ -35,7 +35,7 @@ bundle("./out", {"index.html": DAFTAR, "detail.html": DETAIL})   # satu artifact
 | `bulk_bar("0 dari 5 terpilih", [tolak, setujui], total=5)` | BulkActionBar. HP: info menutupi header app, aksi menempel di bawah. |
 | `selectable(toolbar(...), bulk_bar(..., total=n))` | Pakai ini untuk daftar dengan `table(select=True)`: centang baris (tabel atau kartu HP) langsung mengganti toolbar dengan bulk bar, menyembunyikan bar Buat ..., dan menghitung ulang "n dari N terpilih"; ✕ dan Pilih semua berfungsi. |
 | `ai_default(icon, label, open=None)` | ActionIcon default 40/48 px (tombol ikon toolbar). |
-| `table(columns, rows, select=False, row_action=None, footer=(n, total, 'satuan'), cards=True)` | Tabel data. `columns`: `"Label"` atau `("Label", "right", True)` (align, bisa diurutkan). Kolom pertama otomatis link + keterangan. Sel: `"teks"`, `("utama", "ket")`, html (mis. `badge(...)` atau `(badge(...), "ket")`), `None` = "—". Baris boleh `{"cells": [...], "checked": True}`. `row_action=lambda i: action_icon("history", "Riwayat ...")`. Di layar < 768 px otomatis tampil sebagai kartu ala DataCard (`cards=False` untuk mematikan). `state='memuat' | 'kosong' | 'tanpa-hasil' | 'gagal'`: kondisi data dari web-dashboard-template (header tetap; memuat = baris skeleton sesuai bentuk kolom + TableFooter loading + kartu skeleton HP; kosong/gagal = satu baris `data-empty` + kartu HP, tanpa total dan footer). Teks ikut satuan footer ("Belum ada pengajuan"); `state_text=(judul, keterangan, None)` menimpa teks, `None` di posisi tombol menghapus "Tambah ..." untuk peran yang tidak boleh menambah. |
+| `table(columns, rows, select=False, row_action=None, footer=(n, total, 'satuan'), cards=True)` | Tabel data. `columns`: `"Label"` atau `("Label", "right", True)` (align, bisa diurutkan). Kolom pertama otomatis link + keterangan. Sel: `"teks"`, `("utama", "ket")`, html (mis. `badge(...)` atau `(badge(...), "ket")`), `None` = "—". Baris boleh `{"cells": [...], "checked": True}`. `row_action=lambda i: action_icon("history", "Riwayat ...")`. Di layar < 768 px otomatis tampil sebagai kartu ala DataCard (`cards=False` untuk mematikan); kartu yang sama dipakai di desktop saat Tampilan = kartu (v1.5.0). Desktop dibungkus **TableScroll** (v1.5.0): scrollbar selalu tampil + bayangan di tepi kolom beku (kolom pertama kiri, kolom aksi kanan) yang diukur saat runtime. `state='memuat' | 'kosong' | 'tanpa-hasil' | 'gagal'`: kondisi data dari web-dashboard-template (header tetap; memuat = baris skeleton sesuai bentuk kolom + TableFooter loading + kartu skeleton HP; kosong/gagal = satu baris `data-empty` + kartu HP, tanpa total dan footer). Teks ikut satuan footer ("Belum ada pengajuan"); `state_text=(judul, keterangan, None)` menimpa teks, `None` di posisi tombol menghapus "Tambah ..." untuk peran yang tidak boleh menambah. |
 | `simple_table(columns, rows)` | Tabel kecil di dalam `card` (performa per periode, daftar item). Sel sama seperti di atas. |
 | `data_list(items, columns=1)` | Pasangan label/nilai. Item `(label, nilai)` atau `(label, nilai, True)` untuk lebar penuh saat `columns=2`. |
 | `badge(label, color)` | success, warning, critical, info, neutral. |
@@ -44,6 +44,8 @@ bundle("./out", {"index.html": DAFTAR, "detail.html": DETAIL})   # satu artifact
 ## Halaman: alat, peran, kondisi (web-dashboard-template, v1.4)
 | Fungsi | Catatan |
 |---|---|
+| `with_states(nama, fn, states=('kosong','gagal'))` | **Default untuk setiap halaman yang diminta.** Mengembalikan `{nama: fn(None), '<nama>-kosong.html': fn('kosong'), ...}` untuk `pages.update(...)`. `fn(state)` mengembalikan `(title, menu, main, overlays)`. Kondisi lain (hanya bila diminta): `'memuat'`, `'tanpa-hasil'`, `'404'`, `'403'`, `'hanya-lihat'`, `'offline'`. Pratinjau otomatis menampilkan pilihan Kondisi untuk halaman yang punya varian. Isi per jenis halaman: tabel di `dashboard-template.md` bagian Kondisi data. |
+| `SKELETON` | Hanya untuk kondisi memuat yang diminta user story/PRD. Penanda nilai yang sedang dimuat. Pakai sebagai nilai di `summary`, `data_list`, `simple_table`, atau sel `table`; `page()` menggantinya dengan Skeleton katalog (label tetap, nilai jadi bar 8rem). Contoh: `v = (lambda x: SKELETON) if state == 'memuat' else (lambda x: x)`. |
 | `page_toolbar([(label, ikon), (label, ikon, 'disabled', alasan), (label, ikon, 'critical')])` | Mengembalikan `(html, overlay)`. Alat seluruh halaman (impor, cetak, unduh template impor) di bawah header: `main = header(...) + pt + stack(...)` (jangan di dalam stack; jarak 16/16 sudah dibawa). Tanpa primary, destruktif terakhir, Ekspor daftar tetap di `toolbar`. HP: "Semua aksi (n)" membuka sheet (`overlay` masuk `overlays`). Ikon: nama Tabler yang ada di `icons()` (mis. `file-import`, `download`, `printer`, `trash`). |
 | `read_only_notice(message=None)` | Banner peran hanya-lihat, item pertama `stack` isi. Sembunyikan aksi yang tidak bisa dipakai (jangan disabled). |
 | `offline_banner()` | Banner offline, item pertama isi halaman (form autosave). |
@@ -74,7 +76,7 @@ bundle("./out", {"index.html": DAFTAR, "detail.html": DETAIL})   # satu artifact
 ## Overlay (masuk ke argumen `overlays` di `save`)
 | Fungsi | Catatan |
 |---|---|
-| `modal(id, title, body, buttons, size='auto')` | body: teks atau html. Tombol pakai `close=True`. `size` mengikuti isi (lihat tabel di bawah); isi manual xs/sm/md/lg/xl kalau perlu (maks xl). Di HP selalu bottom sheet lebar penuh. |
+| `modal(id, title, body, buttons, size='auto')` | Di tengah layar desktop (`data-centered`, seperti ConfirmDialog/SheetModal), bottom sheet di HP. body: teks atau html. Tombol pakai `close=True`. `size` mengikuti isi (lihat tabel di bawah); isi manual xs/sm/md/lg/xl kalau perlu (maks xl). Di HP selalu bottom sheet lebar penuh. |
 | `drawer_filter([field(..., required=False), ...])` | Drawer filter kanan, satu kolom. Dibuka tombol Filter di `toolbar`. |
 
 **Ukuran modal** (Rules 27 mantine-themes `docs/rules/overlays.md`; `size='auto'` memilih dari perkiraan lebar isi):
@@ -105,3 +107,15 @@ bundle("./out-klaim", {"index.html": ("Klaim sales", "Klaim Sales", main,
      drawer_filter([field("select", "Distributor", "Semua distributor", required=False)]))})
 ```
 Contoh lengkap: `assets/examples/dpl_module.py` (daftar dengan pilih baris + modal, detail grid 5/7 per pengajuan, form 6/6) dan `zona_module.py` (ringkasan + tabs + detail per area). Baca satu yang paling mirip.
+
+
+## Kontrol interaktif (v1.5.0)
+Semua halaman membawa `CONTROLS_JS`; tidak perlu memanggil apa pun selain mengisi data pilihan.
+| Kontrol | Cara mengisi |
+|---|---|
+| Select | `field('select', 'Status', 'Semua status', options=['Semua status', 'Menunggu approval', 'Ditolak'])`; toolbar: `toolbar(status='Semua status (15)', status_options=[...])`. Selalu isi options; tanpa itu dropdown hanya berisi placeholder + nilai sekarang. |
+| Periode | `toolbar(period='Nov – Des 2026')` → tombol membuka DateRangePicker (dialog preset + 2 bulan di desktop, sheet chip + 1 bulan di HP). Label boleh preset ("Bulan ini") atau rentang ("11 Nov – 10 Des 2026"). |
+| DateInput | `field('date', 'Tanggal invoice', 'DD/MM/YYYY', value='5 Des 2026')` → kalender popover. Nilai/placeholder berisi "–" (mis. filter "9 Nov – 9 Des 2026") membuka DateRangePicker. |
+| SegmentedControl | `segmented(...)`: indikator bergeser saat opsi diklik; pilihan Tampilan di toolbar mengganti tabel ↔ DataCardGrid. |
+| Chip filter aktif | `toolbar(chips=[...])`: ✕ menghapus chip, Reset filter menghapus semua. |
+| BulkActionBar | aksi bulk tunggal pakai `button(label, 'secondary')` (secondary biru muda: variant light Pharos, ukuran sama dengan tombol default); `primary` hanya untuk keputusan berpasangan (Approve di samping Reject). |

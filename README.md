@@ -6,7 +6,7 @@ Cocok untuk: list, form, detail, dashboard, modal, drawer filter, sampai memvisu
 
 > ⚠️ **Internal only.** Repo ini private dan berisi design internal Exodus. Jangan bagikan file skill atau hasil mockup ke luar tim.
 
-**Versi terbaru: `v1.4.2`** · [Riwayat versi](#riwayat-versi)
+**Versi terbaru: `v1.5.0`** · [Riwayat versi](#riwayat-versi)
 
 ---
 
@@ -398,6 +398,7 @@ Untuk usulan perubahan, hubungi maintainer supaya semua anggota tim tetap memaka
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| **v1.5.0** | 16 Des 2026 | Kontrol prototipe berfungsi seperti web-dashboard-template: dropdown Select, segmented, tampilan tabel/kartu, periode (DateRangePicker), date picker, dan chip filter. Tabel lebar memakai TableScroll (kolom beku + bayangan) dan template baru `dt-freeze-column`. Detail dibuat per case alur (bukan per baris), kondisi data kosong/gagal jadi default, navigasi menu dan pilihan Kondisi pindah ke bilah pratinjau, modal di tengah layar desktop. |
 | **v1.4.2** | 15 Des 2026 | Perbaikan segmented control: penanda opsi aktif kini pas untuk 3 opsi atau lebih dan untuk opsi aktif selain yang pertama (sebelumnya kelebihan lebar dan tetap di kiri). |
 | **v1.4.1** | 15 Des 2026 | Satu tombol sekunder di header pindah ke baris sendiri di bawah judul di HP/tablet. Tabel yang bisa digeser ke samping kini punya scrollbar tipis dan pudar di tepi kanan. |
 | **v1.4.0** | 15 Des 2026 | Render ulang dari web-dashboard-template dan mantine-themes 2.9.0. Template form autosave, PageToolbar, kondisi data (memuat, kosong, tanpa hasil, gagal), halaman error 404/403/500, dan banner hanya-lihat/offline. |
@@ -479,7 +480,7 @@ Tim produk tidak bisa membuka README ini, jadi pasang panduan singkat ini sebaga
 ```
 📌 Pharos Beacon: skill Claude untuk mockup halaman Exodus
 
-Versi terbaru: v1.4.2 → <link ke pengumuman rilis terbaru>
+Versi terbaru: v1.5.0 → <link ke pengumuman rilis terbaru>
 
 Pasang di Claude Chat (sekali saja, tanpa akun GitHub):
 1. Settings → Capabilities: nyalakan "Create and edit files" dan "Artifacts"

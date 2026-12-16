@@ -12,7 +12,7 @@ import { AppLayout } from "@/components/AppLayout";
 const T = "../../wdt/src/app/(mainframe)/templates/";
 const mods = import.meta.glob("../tpl/*/views.tsx");
 const ROUTES = {
-  "list": ["list", "TemplateView"], "claims-data-table": ["claims-data-table", "TemplateView"],
+  "list": ["list", "TemplateView"], "claims-data-table": ["claims-data-table", "TemplateView"], "freeze-column": ["freeze-column", "TemplateView"],
   "table-components": ["table-components", "default"], "cards": ["cards", "default"],
   "kanban": ["kanban", "TemplateView"], "calendar": ["calendar", "TemplateView"], "activity": ["activity", "TemplateView"],
   "claim-detail": ["claim-detail", "TemplateView"], "request-detail": ["request-detail", "TemplateView"],

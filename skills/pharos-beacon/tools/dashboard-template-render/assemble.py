@@ -15,6 +15,7 @@ import exo  # noqa: E402
 T = {
     'list': ('dt-list', 'Produk', 'Produk', 'Daftar sederhana: DataToolbar (cari, satu filter, tabel/kartu), tabel + TableFooter, kartu di HP', True),
     'claims-data-table': ('dt-data-table', 'Klaim', 'Klaim Sales', 'Tabel data lengkap: pilih baris, BulkActionBar, SortableTh, Ekspor, kartu di HP', True),
+    'freeze-column': ('dt-freeze-column', 'Outlet', 'Outlet', 'Tabel lebar dengan kolom beku: checkbox + identitas di kiri, aksi di kanan, TableScroll (scrollbar selalu tampil, bayangan tepi beku); kartu di HP', True),
     'table-components': ('dt-table-components', 'Komponen tabel', 'Produk', 'Katalog komponen tabel: ExpandableTable, kolom beku, slot DataCard', True),
     'cards': ('dt-cards', 'Cards', 'Dashboard', 'Kartu: DataCardGrid dan variasi kartu', False),
     'kanban': ('dt-kanban', 'Kanban tim', 'Dashboard', 'Papan kanban per status dengan kartu tugas', False),

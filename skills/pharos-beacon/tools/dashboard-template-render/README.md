@@ -18,3 +18,6 @@ Hanya untuk memperbarui `dt-*.html`, katalog, dan CSS bagian 2 saat repo berubah
 7. `python3 delta_css.py <skill>/assets/exodus-mantine.css` (aturan Mantine/komponen yang class-nya belum ada di snapshot Exodus) dan `node theme_delta.cjs <skill>/assets/exodus-mantine.css` (aturan tema yang teksnya belum ada).
 8. `python3 assemble.py harness/cap <skill> harness/delta.css harness/theme-delta.css` (template + CSS bagian 2) dan `python3 extract_components.py harness/cap <skill>` (katalog).
 9. Cek: `check_mockup.py` untuk tiap `dt-*.html`, bundle semua template, `verify.py --shots`.
+
+## Render bertahap (v1.5.0)
+Kalau repo hanya menambah satu atau dua template (cek mtime file), jangan jalankan `assemble.py` untuk semua: ia menulis ulang seluruh CSS bagian 2. Tangkap rute baru saja (`python harness/capture.py freeze-column`), rakit lewat fungsi `build()` untuk entri itu, lalu cari CSS baru terhadap SELURUH CSS skill dengan `harness/delta_inc.py` dan `harness/theme_inc.cjs`, dan tambahkan hasilnya di akhir `assets/exodus-mantine.css` dengan komentar tanggal.

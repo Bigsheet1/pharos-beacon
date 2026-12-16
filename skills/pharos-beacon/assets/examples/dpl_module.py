@@ -1,4 +1,5 @@
-"""Modul DPL/DPF: daftar (index.html) + detail per pengajuan (detail-<ID>.html) + form (buat.html), satu artifact."""
+"""Modul DPL/DPF: daftar (index.html) + detail per case alur (di sini satu case: Menunggu SM, detail-menunggu-sm.html) + form (buat.html),
+satu artifact. Semua baris dengan case yang sama membuka detail case itu; dropdown pratinjau diisi bundle(flow=...)."""
 import sys
 sys.path.insert(0, '<skill-dir>/scripts')  # ganti <skill-dir> dengan path skill
 from exo import *
@@ -46,7 +47,9 @@ def calc(r):
                 kat='Semua kategori' if eth and otc else ('Ethical' if eth else 'OTC'))
 
 C = {r[0]: calc(r) for r in ROWS}
-page_of = lambda rid: f'detail-{rid}.html'
+# Detail per case alur, bukan per baris: semua baris di contoh ini berstatus Menunggu SM, jadi satu halaman detail.
+CASE_PAGE = {'Menunggu SM': 'detail-menunggu-sm.html'}
+page_of = lambda rid: CASE_PAGE['Menunggu SM']
 
 # ---------------------------------------------------------------- daftar
 def list_page():
@@ -147,5 +150,7 @@ def form_page():
 
 if __name__ == '__main__':
     pages = {'index.html': list_page(), 'buat.html': form_page()}
-    pages.update({page_of(r[0]): detail_page(r) for r in ROWS})
-    bundle('./out-dpl', pages)
+    pages[CASE_PAGE['Menunggu SM']] = detail_page(ROWS[0])  # contoh data case: baris pertama
+    bundle('./out-dpl', pages, flow=[('DPL/DPF', 'Daftar pengajuan', 'index.html'),
+                                     ('DPL/DPF', 'Detail · menunggu SM (approver)', 'detail-menunggu-sm.html'),
+                                     ('DPL/DPF', 'Buat pengajuan', 'buat.html')])

@@ -1,6 +1,6 @@
 import asyncio, json, sys
 from playwright.async_api import async_playwright
-ROUTES = __import__("sys").argv[1:] or ["list","claims-data-table","table-components","cards","kanban","calendar","activity","claim-detail","request-detail","customer-detail","document-viewer","approval-workflow","add-page","edit-page","view-page","wizard","dashboard","reports","settings","profile","team","roles-permissions","help-center","autosave-form"]
+ROUTES = __import__("sys").argv[1:] or ["list","claims-data-table","freeze-column","table-components","cards","kanban","calendar","activity","claim-detail","request-detail","customer-detail","document-viewer","approval-workflow","add-page","edit-page","view-page","wizard","dashboard","reports","settings","profile","team","roles-permissions","help-center","autosave-form"]
 JS = """() => {
   const main = document.querySelector('main');
   const css = [];

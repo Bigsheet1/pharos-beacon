@@ -22,7 +22,7 @@ Aturan desain agar mockup sama dengan Exodus v2.24.13 (menu dengan design system
 
 **Alat halaman dan peran** (web-dashboard-template 14 Des 2026, `dashboard-template.md`): satu aksi utama di header (`primary`); alat seluruh halaman (impor, cetak, unduh template impor) di `page_toolbar` di antara header dan isi; Ekspor daftar tetap di `toolbar`; aksi satu record di baris/kartunya. Peran hanya-lihat: `read_only_notice()` sekali di atas isi dan aksi yang tak bisa dipakai disembunyikan (bukan disabled).
 
-**Kondisi data**: selain jalur normal, buat halaman kondisi yang relevan kalau alur direview (`table(..., state='memuat'|'kosong'|'tanpa-hasil'|'gagal')`, `error_state('404'|'403'|'500')` untuk record). Tabel kosong/gagal: header tetap, satu baris isi, tanpa total dan footer. Memuat: skeleton bentuk isi, bukan spinner halaman.
+**Kondisi data**: setiap halaman yang diminta punya happy path + kosong + gagal (`with_states`); memuat hanya bila diminta, atau kondisi yang disebut user story/PRD/BRD. Tabel kosong/gagal: header tetap, satu baris isi, tanpa total dan footer. Memuat: skeleton bentuk isi (`SKELETON`, `table(state='memuat')`), bukan spinner halaman. Record gagal/tidak ditemukan: `error_state('500'|'404'|'403')` tanpa tab dan aksi. Isi per jenis halaman: `dashboard-template.md` bagian Kondisi data.
 
 **Form autosave** (laporan kunjungan, rencana, catatan panjang): template `dt-autosave-form`; `form_card(..., form_actions(autosave_status(), button('Ajukan', 'primary')))`, meta header "Isian tersimpan otomatis di perangkat ini sampai diajukan.", tanpa "Simpan draft"; offline: `offline_banner()` pertama di isi.
 
@@ -69,11 +69,12 @@ Jarak di atas heading lebih besar dari di bawahnya; jangan menyamakan semua jara
 - Satu tombol primer per area. Copy tombol: kata kerja singkat ("Setujui", "Tolak", "Buat pengajuan", "Terapkan", "Reset").
 
 ## 4. Interaktivitas
-Satu modul = satu artifact multi-halaman (`bundle`). Setiap baris daftar membuka detailnya sendiri (detail dibuat per baris dari data yang sama), tombol Tambah/Buat membuka form, link kembali menuju daftar. Prototype harus nyaman di desktop (1440 px), tablet (820 px), dan HP (390 px, pratinjau Mobile), lihat bagian 2b: tabel otomatis jadi kartu di HP, jangan menambah kolom yang membuat kartu terlalu panjang (maksimal ±8 kolom). Tabs, modal, dan drawer bekerja lewat script kit (`open=`/`close=` di `button`). Komponen lain statis: tampilkan state yang ingin direview langsung (misalnya baris tercentang `checked=True`, field berisi `value=`).
+Satu modul = satu artifact multi-halaman (`bundle`). Detail dibuat per case alur (status/tahap, jenis, peran), bukan per baris: baris dengan case yang sama membuka detail case itu, dan dropdown pratinjau berisi daftar flow case (`bundle(flow=...)`). Tombol Tambah/Buat membuka form, link kembali menuju daftar. Prototype harus nyaman di desktop (1440 px), tablet (820 px), dan HP (390 px, pratinjau Mobile), lihat bagian 2b: tabel otomatis jadi kartu di HP, jangan menambah kolom yang membuat kartu terlalu panjang (maksimal ±8 kolom). Tabs, modal, dan drawer bekerja lewat script kit (`open=`/`close=` di `button`). Komponen lain statis: tampilkan state yang ingin direview langsung (misalnya baris tercentang `checked=True`, field berisi `value=`).
 
 ## 5. Checklist
 - [ ] `check_mockup.py` lolos.
 - [ ] Menu aktif di `save(...)` sesuai modul.
 - [ ] Satu primer per area, paling kanan; tolak = `danger`.
-- [ ] Kondisi data yang relevan (memuat, kosong, gagal, hanya-lihat) ada sebagai halaman atau disebut TODO.
+- [ ] Detail per case alur, bukan per baris; dropdown pratinjau berisi flow case (`flow=`), tidak lebih dari ±25 entri.
+- [ ] Setiap halaman yang diminta punya varian kosong dan gagal (memuat hanya bila diminta) (atau kondisi sesuai user story/PRD/BRD), dan pilihan Kondisi muncul di pratinjau.
 - [ ] Copy sentence case, data fiktif realistis, format id-ID, angka di ringkasan konsisten dengan tabel.

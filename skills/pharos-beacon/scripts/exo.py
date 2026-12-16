@@ -279,9 +279,17 @@ def _strip_icon(b):
 
 
 def button(label, kind='default', icon_name=None, open=None, close=False, disabled=False, icon=None, href=None):
-    """kind: default | primary | danger (light merah, untuk Tolak) | light | subtle (xs, aksi baris).
+    """kind: default | primary | secondary (biru muda, ukuran sama dengan default) | danger (light merah, untuk Tolak)
+    | light (sm) | subtle (xs, aksi baris).
     icon: nama ikon Tabler. open: id modal/drawer yang dibuka. close: tutup modal."""
     icon_name = icon_name or icon
+    if kind == 'secondary':  # Button variant light Pharos (biru muda) dengan ukuran auto tombol default
+        b = button(label, 'default', icon_name, open, close, disabled, href=href)
+        b = b.replace('data-variant="default"', 'data-variant="light"', 1).replace(' pharos-xxm8bG-rootDefault', ' pharos-xxm8bG-rootLight', 1)
+        for k, v in (('bg', 'light-dark(#f0fbff, rgba(42, 135, 206, 0.1))'), ('hover', 'light-dark(#d6f3ff, rgba(42, 135, 206, 0.16))'),
+                     ('color', 'light-dark(#0d4882, #4994c7)'), ('bd', 'none')):
+            b = re.sub(r'--button-%s: [^;]*;' % k, f'--button-{k}: {v};', b, count=1)
+        return b
     b = _btn_src(kind, bool(icon_name) and kind != 'subtle')
     if icon_name and kind != 'subtle':
         b = re.sub(r'<svg.*?</svg>', lambda _: globals()['icon'](icon_name), b, count=1, flags=re.S)
@@ -507,7 +515,8 @@ def mobile_bar(*buttons, below='md'):
 
 def bulk_bar(selected, actions, select_all='Pilih semua', total=None):
     """Pengganti toolbar selama ada baris terpilih (BulkActionBar exodus-fe). selected: '2 dari 5 terpilih'.
-    actions: tombol (Tolak danger, Setujui primary paling kanan). Desktop: bar di atas tabel.
+    actions: tombol. Aksi tunggal = button(label, 'secondary') (biru muda); primary hanya
+    untuk keputusan berpasangan (Tolak danger, Setujui primary paling kanan). Desktop: bar di atas tabel.
     HP (< 768px): info pilihan menutupi header app, aksi menempel di bawah layar.
     Selama bar ini tampil, jangan render tombol Buat ... di bar bawah (header(bottom=...) dikosongkan)."""
     x = ai_default('x', 'Batal pilih', variant='subtle').replace('<button', '<button data-proto-bulk-clear=""', 1)
@@ -619,7 +628,7 @@ def summary(cells, footer=()):
 
 
 # ------------------------------------------------------------------ toolbar
-def toolbar(search='Cari', filter=True, status=None, period=None, actions=(), view=True, chips=()):
+def toolbar(search='Cari', filter=True, status=None, period=None, actions=(), view=True, chips=(), status_options=None):
     """Toolbar data: cari + Filter (buka drawer-filter) di kiri; kanan: tombol periode, select status, actions, pilihan tampilan.
     chips: filter aktif dari panel, misalnya ['Status: Menunggu SM'], tampil sebagai chip + "Reset filter" di baris kedua
     (desktop) atau baris geser (HP). DPL/DPF memakai chip ini untuk status default per role, bukan select status."""
@@ -635,11 +644,12 @@ def toolbar(search='Cari', filter=True, status=None, period=None, actions=(), vi
     start_plain = start
     if period:  # scopeSection DataToolbar: kontrol lingkup halaman ada di KIRI cari (satu per halaman)
         _, pb = _enclosing(_tpl('list-summary'), '>Bulan ini</span>', 'button')
-        pb = re.sub(r'(mantine-Button-label"[^>]*>)[^<]*(<)', lambda m: m.group(1) + _esc(period) + m.group(2), _uniq(pb), count=1)
+        pb = _period_btn(pb, period)
         start = re.sub(r'^(<div[^>]*>)', lambda m: m.group(1) + pb, start, count=1)
     if status:
         s, sel = _enclosing(L, 'value="Menunggu SM (25)"', 'div', lambda e: 'mantine-Select-root' in e[:120])
-        right += _uniq(sel.replace('value="Menunggu SM (25)"', f'value="{status}"')) + '<input type="hidden" value="">'
+        sel = _uniq(sel.replace('value="Menunggu SM (25)"', f'value="{status}"'))
+        right += _with_options(sel, status_options or [status]) + '<input type="hidden" value="">'
     right += ''.join(actions)
     if view:
         _, seg = _first(L, r'<div class="DataToolbar-module__\w+__viewRoot')
@@ -666,14 +676,81 @@ def toolbar(search='Cari', filter=True, status=None, period=None, actions=(), vi
         icons += ai_default('dots', 'Aksi lainnya')  # TODO: menu berisi aksi tabel
     mobile = ''
     if period:
-        mobile += re.sub(r'(mantine-Button-label"[^>]*>)[^<]*(<)', lambda m: m.group(1) + _esc(period) + m.group(2),
-                         _uniq(_enclosing(_tpl('list-summary'), '>Bulan ini</span>', 'button')[1]), count=1)
+        mobile += _period_btn(_enclosing(_tpl('list-summary'), '>Bulan ini</span>', 'button')[1], period)
     mobile += group(m_start, icons, gap='xs', wrap='nowrap')
     m_chips = list(chips) + ([f'Status: {status}'] if status else [])
     if m_chips:
         mobile += _chip_row(m_chips, nowrap=True)
     return (f'<div class="mantine-visible-from-sm">{desktop}</div>'
             f'<div class="mantine-hidden-from-sm">{stack(mobile, gap="sm")}</div>')
+
+
+def _period_btn(b, period):
+    """Tombol periode DataToolbar (scopeSection): membuka DateRangePicker (dialog desktop / sheet HP) lewat CONTROLS_JS."""
+    b = re.sub(r'(mantine-Button-label"[^>]*>)[^<]*(<)', lambda m: m.group(1) + _esc(period) + m.group(2), _uniq(b), count=1)
+    b = re.sub(r'aria-label="Periode[^"]*"', f'aria-label="Periode: {_esc(period)}"', b, count=1)
+    return b.replace('<button', '<button data-proto-daterange="periode" aria-haspopup="dialog"', 1) if 'aria-haspopup' not in b else b.replace('<button', '<button data-proto-daterange="periode"', 1)
+
+
+def _with_options(root_html, options):
+    """Pilihan dropdown Select untuk CONTROLS_JS (data-proto-options di root Select)."""
+    import json
+    opts = json.dumps(list(options), ensure_ascii=False).replace('&', '&amp;').replace('"', '&quot;')
+    return root_html.replace('class="', f'data-proto-options="{opts}" class="', 1)
+
+
+# ------------------------------------------------------------------ TableScroll (web-dashboard-template 16 Des 2026)
+def _table_scroll(card_html, label='Tabel'):
+    """Bungkus Table.ScrollContainer dengan TableScroll repo (template freeze-column): scrollbar selalu tampil, bayangan di
+    tepi kolom beku (kiri selama tabel bisa digeser, kanan sampai kolom terakhir terlihat), viewport bisa difokus keyboard.
+    Posisi dan tinggi bayangan diukur TABLE_SCROLL_JS dari header tabel, seperti komponen aslinya."""
+    T = _tpl('dt-freeze-column')
+    i = T.find('<div class="TableScroll-module__')
+    root_open = T[i:T.find('>', i) + 1]
+    shadows = ''.join(x + '></div>' for x in re.findall(r'<div aria-hidden="true" class="TableScroll-module__\w+__shadow(?:Start|End)"', T))
+    m = re.search(r'<div class="[^"]*mantine-TableScrollContainer-scrollContainer[^"]*"', card_html)
+    if not m or 'TableScroll-module__' in card_html:
+        return card_html
+    el = _elem_at(card_html, m.start())
+    attrs = f' tabindex="0" role="region" aria-label="{_esc(label)}"'
+    if 'mantine-ScrollArea-viewport"' in el:
+        el2 = el.replace('mantine-ScrollArea-viewport"', 'mantine-ScrollArea-viewport"' + attrs, 1)
+    else:  # Table.ScrollContainer native (template Exodus): kontainernya sendiri yang digeser
+        el2 = el.replace('mantine-TableScrollContainer-scrollContainer"', 'mantine-TableScrollContainer-scrollContainer"' + attrs, 1)
+    return card_html.replace(el, root_open + el2 + shadows + '</div>', 1)
+
+
+TABLE_SCROLL_JS = """
+<script>
+/* Pharos Beacon: TableScroll (web-dashboard-template). Ukur tepi kolom beku dari header, tampilkan bayangan saat ada kolom
+   tersembunyi di baliknya: kiri selama tabel bisa digeser (juga sebelum digeser pertama kali), kanan sampai kolom terakhir. */
+(function () {
+  var roots = [].slice.call(document.querySelectorAll('div[class^="TableScroll-module__"][class$="__root"]'));
+  roots.forEach(function (root) {
+    var vp = root.querySelector('.mantine-ScrollArea-viewport') || root.querySelector('.mantine-TableScrollContainer-scrollContainer');
+    var ss = root.querySelector('[class*="__shadowStart"]'), se = root.querySelector('[class*="__shadowEnd"]');
+    if (!vp || !ss || !se) return;
+    function measure() {
+      var box = vp.getBoundingClientRect();
+      var head = vp.querySelector('thead tr:last-child') || vp.querySelector('tr');
+      var starts = head ? head.querySelectorAll('[data-frozen="start"]') : [];
+      var last = starts.length ? starts[starts.length - 1] : null;
+      var end = head ? head.querySelector('[data-frozen="end"]') : null;
+      var max = vp.scrollWidth - vp.clientWidth, sc = Math.abs(vp.scrollLeft);
+      ss.style.left = Math.round(last ? last.getBoundingClientRect().right - box.left : 0) + 'px';
+      se.style.right = Math.round(end ? box.right - end.getBoundingClientRect().left : 0) + 'px';
+      ss.style.height = se.style.height = vp.clientHeight + 'px';
+      if (max > 1) ss.setAttribute('data-visible', 'true'); else ss.removeAttribute('data-visible');
+      if (sc < max - 1) se.setAttribute('data-visible', 'true'); else se.removeAttribute('data-visible');
+    }
+    vp.addEventListener('scroll', measure, { passive: true });
+    if (window.ResizeObserver) { var ro = new ResizeObserver(measure); ro.observe(vp); if (vp.firstElementChild) ro.observe(vp.firstElementChild); }
+    window.addEventListener('resize', measure);
+    measure();
+  });
+})();
+</script>
+"""
 
 
 # ------------------------------------------------------------------ tabel data
@@ -764,6 +841,7 @@ def table(columns, rows, select=False, row_action=None, footer=None, cards=True,
     ws = [re.search(r'width: calc\(([\d.]+)rem', e) for e in re.findall(r'<th [^>]*>', head)]
     min_rem = sum(float(w.group(1)) if w else 10 for w in ws)
     out = re.sub(r'--table-min-width: calc\([\d.]+rem', f'--table-min-width: calc({min_rem:g}rem', out, count=1)
+    out = _table_scroll(out)  # TableScroll repo: tabel dengan kolom beku (v1.5.0)
     def make_footer(mobile=False):
         # TableFooter exodus-fe: jumlah baris per halaman dan nomor halaman hilang kalau semua muat di 10 baris;
         # HP: bertumpuk, nomor halaman jadi "sebelumnya · Hal 1 dari N · berikutnya".
@@ -825,11 +903,27 @@ def table(columns, rows, select=False, row_action=None, footer=None, cards=True,
             ident = group(f'<label class="proto-card-check">{cbx}</label>', ident, gap='sm', align='flex-start', wrap='nowrap')
         body = stack(top, ident, data_list(pairs, columns=2), gap='sm')
         items.append(_add_class(card(body), 'DataCard-module___rk3WW__root').replace('class="', 'data-interactive="true" class="', 1))
-    mobile = stack(*items, make_footer(mobile=True) if footer else '', gap='sm')
+    # DataCardGrid (repo): 1 kolom di HP; di desktop dipakai saat Tampilan = kartu (maks 4 kolom, min 20rem)
+    grid_ = ('<div class="DataCardGrid-module__xCQ1_G__root" style="--pharos-card-grid-min: 20rem; --pharos-card-grid-max: 28rem; '
+             '--pharos-card-grid-cols: 4;">' + ''.join(items) + '</div>')
+    foot = (f'<div class="mantine-hidden-from-sm">{make_footer(mobile=True)}</div>'
+            f'<div class="mantine-visible-from-sm">{make_footer()}</div>') if footer else ''
+    mobile = stack(grid_, foot, gap='sm')
     if state:
-        return _table_state(f'<div class="mantine-visible-from-sm">{desktop}</div><div class="mantine-hidden-from-sm">{mobile}</div>',
-                            state, columns, select, row_action, len(rows) or 5, footer[2] if footer else 'data', state_text)
-    return f'<div class="mantine-visible-from-sm">{desktop}</div><div class="mantine-hidden-from-sm">{mobile}</div>'
+        return _mark_views(_table_state(f'<div class="mantine-visible-from-sm">{desktop}</div><div class="mantine-hidden-from-sm">{mobile}</div>',
+                            state, columns, select, row_action, len(rows) or 5, footer[2] if footer else 'data', state_text))
+    return _mark_views(f'<div class="mantine-visible-from-sm">{desktop}</div><div class="mantine-hidden-from-sm">{mobile}</div>')
+
+
+def _mark_views(h):
+    """Penanda pasangan tabel/kartu untuk pilihan Tampilan di DataToolbar (CONTROLS_JS + CSS body[data-proto-view])."""
+    if not h.startswith('<div class="mantine-visible-from-sm">'):
+        return h
+    h = h.replace('<div class="mantine-visible-from-sm">', '<div class="mantine-visible-from-sm" data-proto-view="table">', 1)
+    i = len(_elem_at(h, 0))
+    if h.startswith('<div class="mantine-hidden-from-sm">', i):
+        h = h[:i] + '<div class="mantine-hidden-from-sm" data-proto-view="cards">' + h[i + len('<div class="mantine-hidden-from-sm">'):]
+    return h
 
 
 TABLE_STATES = {'memuat': None, 'kosong': 'Belum ada data', 'tanpa-hasil': 'Tidak ada hasil filter', 'gagal': 'Gagal dimuat'}
@@ -953,8 +1047,11 @@ def _field_src(kind, disabled=False):
     return e
 
 
-def field(kind, label, placeholder='', value='', required=True, disabled=False, description=None):
-    """kind: select | text | autocomplete | number | date | textarea. Label 600 + '*' merah kalau required."""
+def field(kind, label, placeholder='', value='', required=True, disabled=False, description=None, options=None):
+    """kind: select | text | autocomplete | number | date | textarea. Label 600 + '*' merah kalau required.
+    options (select): pilihan dropdown, mis. ['Semua status', 'Menunggu approval', 'Ditolak']; tanpa options dropdown
+    hanya berisi placeholder "Semua ..." dan nilai sekarang. date: nilai/placeholder berisi '–' membuka DateRangePicker,
+    selain itu kalender satu tanggal."""
     e = _uniq(_field_src(kind, disabled and kind in ('select', 'text', 'autocomplete')))
     e = re.sub(r'(mantine-InputWrapper-label[^>]*>)[^<]*', lambda m: m.group(1) + _esc(label), e, count=1)
     if not required:
@@ -973,6 +1070,8 @@ def field(kind, label, placeholder='', value='', required=True, disabled=False, 
     e = e.replace(t, t2, 1)
     if tag == 'textarea' and value:
         e = re.sub(r'(<textarea[^>]*>)(</textarea>)', lambda mm: mm.group(1) + _esc(value) + mm.group(2), e, count=1)
+    if kind == 'select' and options:
+        e = _with_options(e, options)
     return e
 
 
@@ -1001,7 +1100,7 @@ def segmented(label, options, active=0, required=True):
         out += re.sub(r'(mantine-SegmentedControl-innerLabel"[^>]*>)[^<]*', lambda m: m.group(1) + _esc(o), c, count=1)
     head = seg[:seg.find(ctrls[0])]
     # Indikator (FloatingIndicator) di template berukuran px tetap dari tangkapan 2 opsi, opsi pertama aktif.
-    # Lebar = 1/n lebar kontrol (dikurangi padding 4 px kiri-kanan), geser 100% lebarnya per opsi (sebelum v1.4.2: salah untuk ≥ 3 opsi dan active > 0).
+    # Lebar = 1/n lebar kontrol (dikurangi padding 4 px kiri-kanan), geser 100% lebarnya per opsi (sebelum v1.1.0: salah untuk ≥ 3 opsi dan active > 0).
     head = re.sub(r'transform: translateY\(4px\) translateX\([^)]*\); width: [\d.]+px;',
                   f'transform: translateY(4px) translateX(calc(4px + {active} * 100%)); width: calc((100% - 8px) / {len(options)});', head, count=1)
     assert 'width: calc((100% - 8px)' in head, 'segmented: style indikator di template berubah, sesuaikan regex'
@@ -1197,6 +1296,46 @@ def error_state(kind='404', title=None, description=None, action=None):
     return h
 
 
+# ------------------------------------------------------------------ kondisi data (v1.5.0)
+# Penanda nilai yang sedang dimuat: tulis SKELETON sebagai nilai di data_list / summary / simple_table / teks,
+# page() menggantinya dengan Skeleton katalog ("Detail memuat": label tetap, nilai jadi bar).
+SKELETON = '§SK§'
+STATE_LABELS = {'memuat': 'Memuat', 'kosong': 'Kosong', 'tanpa-hasil': 'Tanpa hasil', 'gagal': 'Gagal',
+                '404': 'Tidak ditemukan', '403': 'Tanpa akses', 'hanya-lihat': 'Hanya lihat', 'offline': 'Offline'}
+DEFAULT_STATES = ('kosong', 'gagal')  # v1.5.0: memuat hanya bila user story/PRD memintanya
+
+
+def _skeleton_bar():
+    c = _cat('Detail memuat')
+    i = c.find('<div class="" style="align-items: center')
+    # Lebar tetap 8rem (bukan 55%): di dalam Group/DataList yang flex, persen membuat bar selebar nol.
+    return _elem_at(c, i).replace('--skeleton-width: 55%', '--skeleton-width: calc(8rem * var(--mantine-scale))')
+
+
+def _apply_skeleton(html):
+    if SKELETON not in html:
+        return html
+    bar = _skeleton_bar()
+    # Elemen teks yang hanya berisi penanda diganti baris skeleton (block, selebar induk); di sel tabel, isi sel saja.
+    for _ in range(3):
+        html = re.sub(r'<(p|span|h\d)\b[^>]*>\s*' + SKELETON + r'\s*</\1>', bar, html)
+    return html.replace(SKELETON, bar)
+
+
+def with_states(name, fn, states=DEFAULT_STATES):
+    """Halaman + varian kondisinya dalam satu dict untuk bundle. fn(state) mengembalikan (title, menu, main, overlays);
+    state None = happy path, lalu tiap nama di states ('memuat', 'kosong', 'tanpa-hasil', 'gagal', '404', '403',
+    'hanya-lihat', 'offline'). Nama file varian: <nama>-<state>.html, mis. index-memuat.html; pratinjau menampilkan
+    pilihan Kondisi untuk halaman yang punya varian. Default: kosong, gagal (aturan SKILL.md langkah 3); 'memuat' hanya bila diminta."""
+    assert name.endswith('.html'), 'with_states: nama halaman harus .html'
+    bad = [x for x in states if x not in STATE_LABELS]
+    assert not bad, f'with_states: kondisi {bad} tidak dikenal. Pilihan: {", ".join(STATE_LABELS)}'
+    out = {name: fn(None)}
+    for st in states:
+        out[f'{name[:-5]}-{st}.html'] = fn(st)
+    return out
+
+
 # ------------------------------------------------------------------ overlay
 # Rules 27 (mantine-themes docs/rules/overlays.md): xl 780 px = batas maksimal; theme memotong size di atasnya.
 MODAL_SIZES = {'xs': '320 px, konfirmasi', 'sm': '380 px, konfirmasi (ConfirmDialog)', 'md': '440 px, form 1-5 field/pilihan/info',
@@ -1247,7 +1386,9 @@ def modal(id_, title, body, buttons, size='auto'):
         raise ValueError(f'size modal "{size}" tidak ada. Pilihan: auto, ' + ', '.join(f'{k} ({v})' for k, v in MODAL_SIZES.items()))
     m = _cat('Modal').replace('modal-ajukan', id_)
     var = f'var(--modal-size-{size})'
-    m = _rep(m, 'class="m_9df02822 mantine-Modal-root"', f'class="m_9df02822 mantine-Modal-root" data-size="{size}"')
+    # data-centered: dialog di tengah layar desktop, sama dengan ConfirmDialog dan SheetModal katalog (v1.5.0).
+    # Di HP tetap bottom sheet (MOBILE_CSS memakai !important pada Modal-inner).
+    m = _rep(m, 'class="m_9df02822 mantine-Modal-root"', f'class="m_9df02822 mantine-Modal-root" data-size="{size}" data-centered="true"')
     m = _rep(m, 'style="--modal-radius:1rem;', f'style="--modal-size:{var};--modal-radius:1rem;')
     m = _rep(m, '>Ajukan entertainment<', '>' + _esc(title) + '<')
     s, p = _enclosing(m, 'Pengajuan akan dikirim ke SM', 'p')
@@ -1277,6 +1418,355 @@ def drawer_filter(fields, id_='drawer-filter', title='Filter'):
 
 
 # ------------------------------------------------------------------ halaman
+CONTROLS_JS = r"""
+<script>
+/* Pharos Beacon v1.5.0: kontrol interaktif ala web-dashboard-template.
+   Select (dropdown opsi), SegmentedControl (indikator bergeser), pilihan Tampilan tabel/kartu, DateRangePicker
+   (dialog preset + 2 bulan di desktop, sheet chip + 1 bulan di HP), DateInput (kalender popover), chip filter aktif. */
+(function () {
+  var MON = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var MS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  function d0(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  var TODAY = d0(new Date());
+  function same(a, b) { return !!a && !!b && a.getTime() === b.getTime(); }
+  function addD(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function addM(d, n) { return new Date(d.getFullYear(), d.getMonth() + n, 1); }
+  function fmt(d) { return d.getDate() + ' ' + MS[d.getMonth()] + ' ' + d.getFullYear(); }
+  function fmtRange(a, b) {
+    if (same(a, b)) return fmt(a);
+    if (a.getFullYear() === b.getFullYear()) {
+      if (a.getMonth() === b.getMonth()) return a.getDate() + ' – ' + fmt(b);
+      return a.getDate() + ' ' + MS[a.getMonth()] + ' – ' + fmt(b);
+    }
+    return fmt(a) + ' – ' + fmt(b);
+  }
+  function days(a, b) { return Math.round((b - a) / 864e5) + 1; }
+  function mi(s) { s = (s || '').slice(0, 3).toLowerCase(); for (var i = 0; i < 12; i++) if (MS[i].slice(0, 3).toLowerCase() === s) return i; return -1; }
+  /* "11 Nov – 10 Des 2026", "Nov – Des 2026", "5 Des 2026", "05/12/2026" */
+  function parsePart(p, yDef, end) {
+    p = p.trim(); var m;
+    if ((m = p.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) return new Date(+m[3], m[2] - 1, +m[1]);
+    if ((m = p.match(/^(\d{1,2})?\s*([A-Za-z]{3,})\s*(\d{4})?$/))) {
+      var mo = mi(m[2]); if (mo < 0) return null; var y = m[3] ? +m[3] : yDef; if (!y) return null;
+      if (m[1]) return new Date(y, mo, +m[1]);
+      return end ? new Date(y, mo + 1, 0) : new Date(y, mo, 1);
+    }
+    if ((m = p.match(/^(\d{1,2})$/))) return { day: +m[1] };
+    return null;
+  }
+  function parseRange(t) {
+    if (!t) return null; var p = t.split(/\s[–-]\s/);
+    var yr = (t.match(/(\d{4})\s*$/) || [])[1];
+    if (p.length === 1) { var d = parsePart(p[0], yr ? +yr : 0); return d && d.getTime ? [d, d] : null; }
+    var b = parsePart(p[1], yr ? +yr : 0, true); if (!b || !b.getTime) return null;
+    var a = parsePart(p[0], b.getFullYear(), false);
+    if (a && a.day) a = new Date(b.getFullYear(), b.getMonth(), a.day);
+    if (!a || !a.getTime) return null;
+    if (b > TODAY) b = TODAY; if (a > b) a = b;
+    return [a, b];
+  }
+  var PRESETS = [
+    ['Hari ini', function () { return [TODAY, TODAY]; }],
+    ['Kemarin', function () { var y = addD(TODAY, -1); return [y, y]; }],
+    ['7 hari terakhir', function () { return [addD(TODAY, -6), TODAY]; }],
+    ['30 hari terakhir', function () { return [addD(TODAY, -29), TODAY]; }],
+    ['90 hari terakhir', function () { return [addD(TODAY, -89), TODAY]; }],
+    ['Bulan ini', function () { return [new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), TODAY]; }],
+    ['Bulan lalu', function () { return [addM(TODAY, -1), new Date(TODAY.getFullYear(), TODAY.getMonth(), 0)]; }],
+    ['Tahun ini', function () { return [new Date(TODAY.getFullYear(), 0, 1), TODAY]; }]
+  ];
+  function preset(label) { for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i][0] === label) return PRESETS[i][1](); return null; }
+  function setDis(el, on) { if (!el) return; if (on) { el.setAttribute('disabled', ''); el.setAttribute('data-disabled', 'true'); } else { el.removeAttribute('disabled'); el.removeAttribute('data-disabled'); } }
+  function attr(el, k, on) { if (on) el.setAttribute(k, 'true'); else el.removeAttribute(k); }
+  function setText(el, s) { if (el) el.textContent = s; }
+
+  /* ---------------- kalender (markup Mantine DatePicker dari katalog) ---------------- */
+  var TPL = document.getElementById('proto-day-tpl');
+  function renderCal(cal, st) {
+    if (!TPL) return;
+    var months = cal.querySelectorAll('[data-month-level]');
+    var lastMonth = addM(st.base, months.length - 1);
+    months.forEach(function (mEl, i) {
+      var m = addM(st.base, i), y = m.getFullYear(), mo = m.getMonth();
+      setText(mEl.querySelector('.mantine-DatePicker-calendarHeaderLevel'), MS[mo] + ' ' + y);
+      var prev = mEl.querySelector('[data-direction="previous"]'), next = mEl.querySelector('[data-direction="next"]');
+      if (next) setDis(next, st.max && lastMonth >= new Date(st.max.getFullYear(), st.max.getMonth(), 1));
+      if (prev) setDis(prev, false);
+      var tb = mEl.querySelector('.mantine-DatePicker-monthTbody'); tb.innerHTML = '';
+      var first = new Date(y, mo, 1), off = first.getDay(), dim = new Date(y, mo + 1, 0).getDate();
+      var rows = Math.ceil((off + dim) / 7), cur = addD(first, -off);
+      for (var r = 0; r < rows; r++) {
+        var tr = document.createElement('tr'); tr.className = 'mantine-DatePicker-monthRow';
+        for (var c = 0; c < 7; c++, cur = addD(cur, 1)) {
+          var td = TPL.content.firstElementChild.cloneNode(true), b = td.querySelector('button');
+          var outside = cur.getMonth() !== mo, dis = outside || (st.max && cur > st.max);
+          b.textContent = cur.getDate();
+          b.setAttribute('aria-label', cur.getDate() + ' ' + MON[cur.getMonth()] + ' ' + cur.getFullYear());
+          b.setAttribute('data-proto-day', cur.getTime());
+          attr(b, 'data-weekend', c === 0 || c === 6); attr(b, 'data-hidden', outside); setDis(b, dis);
+          var s = st.start, e = st.end || st.start;
+          var inR = s && cur >= s && cur <= e && !outside;
+          attr(b, 'data-selected', !outside && (same(cur, s) || (st.end && same(cur, st.end))));
+          attr(b, 'data-in-range', st.mode === 'range' && inR && !!st.end);
+          attr(b, 'data-first-in-range', st.mode === 'range' && !!st.end && same(cur, s) && !same(s, st.end));
+          attr(b, 'data-last-in-range', st.mode === 'range' && !!st.end && same(cur, st.end) && !same(s, st.end));
+          b.tabIndex = same(cur, s) ? 0 : -1;
+          tr.appendChild(td);
+        }
+        tb.appendChild(tr);
+      }
+    });
+  }
+
+  /* ---------------- DateRangePicker ---------------- */
+  var DR = null; /* {modal, trigger, start, end, preset, base, cols, mode:'range', max} */
+  function drSync() {
+    var m = DR.modal;
+    m.querySelectorAll('[data-proto-dr-preset]').forEach(function (p) {
+      var on = p.getAttribute('data-proto-dr-preset') === (DR.preset || 'Kustom');
+      if (p.classList.contains('mantine-NavLink-root')) {
+        attr(p, 'data-active', on); p.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var ck = p.querySelector('.proto-nl-check'); if (ck) ck.hidden = !on;
+      } else {
+        var inp = p.querySelector('input'), lab = p.querySelector('label'); if (inp) inp.checked = on; if (lab) attr(lab, 'data-checked', on);
+        var iw = p.querySelector('.mantine-Chip-iconWrapper'); if (iw) iw.hidden = !on;
+      }
+    });
+    var sum = m.querySelector('[data-proto-dr-summary]');
+    if (sum) sum.textContent = DR.start && DR.end ? fmtRange(DR.start, DR.end) + ' · ' + days(DR.start, DR.end) + ' hari' : DR.start ? fmt(DR.start) : '';
+    setDis(m.querySelector('[data-proto-dr-apply]'), !(DR.start && DR.end));
+    var cal = m.querySelector('[data-proto-cal]'); if (cal) renderCal(cal, DR);
+  }
+  function drMatch() {
+    if (!(DR.start && DR.end)) return null;
+    for (var i = 0; i < PRESETS.length; i++) { var r = PRESETS[i][1](); if (same(r[0], DR.start) && same(r[1], DR.end) && DR.modal.querySelector('[data-proto-dr-preset="' + PRESETS[i][0] + '"]')) return PRESETS[i][0]; }
+    return null;
+  }
+  function drOpen(trigger) {
+    var mobile = window.innerWidth < 768;
+    var modal = document.querySelector('[data-proto-modal="' + (mobile ? 'proto-periode-hp' : 'proto-periode') + '"]');
+    if (!modal) return;
+    var label = trigger.tagName === 'INPUT' ? trigger.value : ((trigger.querySelector('.mantine-Button-label') || trigger).textContent || '');
+    var r = preset(label.trim()) || parseRange(label) || PRESETS[3][1]();
+    var cols = modal.querySelectorAll('[data-month-level]').length || 1;
+    DR = { modal: modal, trigger: trigger, start: r[0], end: r[1], preset: preset(label.trim()) ? label.trim() : null, mode: 'range', max: TODAY, cols: cols };
+    DR.preset = DR.preset || drMatch();
+    DR.base = addM(DR.end, -(cols - 1));
+    drSync();
+    modal.hidden = false;
+  }
+  function drApply() {
+    if (!(DR.start && DR.end)) return;
+    var label = DR.preset && DR.preset !== 'Kustom' ? DR.preset : fmtRange(DR.start, DR.end);
+    var t = DR.trigger;
+    if (t.tagName === 'INPUT') { t.value = fmtRange(DR.start, DR.end); }
+    else {
+      var group = t.getAttribute('data-proto-daterange') || '';
+      var all = group ? document.querySelectorAll('[data-proto-daterange="' + group + '"]') : [t];
+      [].forEach.call(all, function (b) { setText(b.querySelector('.mantine-Button-label'), label); b.setAttribute('aria-label', 'Periode: ' + label); });
+    }
+    DR.modal.hidden = true;
+  }
+
+  /* ---------------- popover (Select, DateInput) ---------------- */
+  var POP = null;
+  function closePop() { if (POP) { POP.el.remove(); if (POP.anchor) POP.anchor.setAttribute('aria-expanded', 'false'); POP = null; } }
+  function place(el, anchor) {
+    var r = anchor.getBoundingClientRect(), h = el.offsetHeight, w = el.offsetWidth, vw = window.innerWidth, vh = window.innerHeight;
+    var top = r.bottom + 8; if (top + h > vh - 8 && r.top - 8 - h > 8) { top = r.top - 8 - h; el.setAttribute('data-position', 'top'); }
+    var left = Math.min(Math.max(8, r.left), vw - w - 8);
+    el.style.top = top + 'px'; el.style.left = left + 'px';
+  }
+  var DROP_STYLE = 'background-color: var(--mantine-color-body); border-color: var(--mantine-color-default-border); --popover-border-color: var(--mantine-color-default-border); --popover-radius: var(--mantine-radius-lg); --popover-shadow: var(--mantine-shadow-sm); z-index: 400;';
+  var CHECK = '<svg viewBox="0 0 10 7" fill="none" xmlns="http://www.w3.org/2000/svg" class="m_8ee53fc2 mantine-Select-optionsDropdownCheckIcon" style="width: 0.8em; min-width: 0.8em; height: 0.8em;"><path d="M4 4.586L1.707 2.293A1 1 0 1 0 .293 3.707l3 3a.997.997 0 0 0 1.414 0l5-5A1 1 0 1 0 8.293.293L4 4.586z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>';
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function openSelect(root) {
+    var inp = root.querySelector('input.mantine-Input-input'); if (!inp || inp.disabled) return;
+    if (POP && POP.anchor === inp) { closePop(); return; }
+    closePop();
+    var opts = null; try { opts = JSON.parse(root.getAttribute('data-proto-options') || 'null'); } catch (e) {}
+    if (!opts || !opts.length) {
+      opts = []; var ph = inp.getAttribute('placeholder') || '';
+      if (/^Semua/.test(ph)) opts.push(ph); if (inp.value && opts.indexOf(inp.value) < 0) opts.push(inp.value);
+      if (!opts.length) opts.push(ph || 'Pilih');
+    }
+    var cur = inp.value || (/^Semua/.test(inp.getAttribute('placeholder') || '') ? inp.getAttribute('placeholder') : '');
+    var el = document.createElement('div');
+    el.className = 'm_38a85659 mantine-Popover-dropdown m_88b62a41 mantine-Select-dropdown';
+    el.setAttribute('data-fixed', 'true'); el.setAttribute('data-position', 'bottom'); el.setAttribute('role', 'presentation');
+    el.style.cssText = DROP_STYLE + ' --combobox-option-fz: var(--mantine-font-size-sm); --combobox-option-padding: var(--combobox-option-padding-sm); width: ' + inp.getBoundingClientRect().width + 'px;';
+    el.innerHTML = '<div class="m_b2821a6e mantine-Select-options" role="listbox" style="max-height: calc(13.75rem * var(--mantine-scale)); overflow-y: auto;">' + opts.map(function (o) {
+      var on = o === cur;
+      return '<div class="pharos-vDX7gq-option m_92253aa5 mantine-Select-option m_390b5f4" data-combobox-option="true" data-reverse="true" role="option" aria-selected="' + on + '"' + (on ? ' data-checked="true"' : '') + ' style="--pharos-combobox-option-hover-bg: light-dark(#f0fbff, rgba(42, 135, 206, 0.1));"><span>' + esc(o) + '</span>' + (on ? CHECK : '') + '</div>';
+    }).join('') + '</div>';
+    document.body.appendChild(el); place(el, inp);
+    inp.setAttribute('aria-expanded', 'true');
+    POP = { el: el, anchor: inp, kind: 'select', root: root };
+    el.addEventListener('click', function (e) {
+      var o = e.target.closest('[role="option"]'); if (!o) return;
+      var v = o.textContent;
+      inp.value = (/^Semua/.test(v) && v === inp.getAttribute('placeholder')) ? '' : v;
+      if (!inp.value) inp.setAttribute('placeholder', v);
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+      closePop();
+    });
+  }
+  function openDate(inp) {
+    if (POP && POP.anchor === inp) { closePop(); return; }
+    closePop();
+    var src = document.querySelector('[data-proto-modal="proto-periode-hp"] [data-proto-cal]'); if (!src) return;
+    var el = document.createElement('div');
+    el.className = 'm_38a85659 mantine-Popover-dropdown mantine-DateInput-dropdown';
+    el.setAttribute('data-fixed', 'true'); el.setAttribute('data-position', 'bottom');
+    el.style.cssText = DROP_STYLE + ' padding: var(--mantine-spacing-sm); width: max-content;';
+    var cal = src.cloneNode(true); cal.querySelectorAll('[data-full-width]').forEach(function (x) { x.removeAttribute('data-full-width'); }); cal.removeAttribute('data-full-width'); el.appendChild(cal);
+    document.body.appendChild(el);
+    var r = parseRange(inp.value); var d = r ? r[0] : null;
+    var st = { mode: 'single', start: d, end: null, base: addM(d || TODAY, 0), max: null };
+    renderCal(cal, st); place(el, inp);
+    POP = { el: el, anchor: inp, kind: 'date', st: st, cal: cal };
+    el.addEventListener('click', function (e) {
+      var nav = e.target.closest('.mantine-DatePicker-calendarHeaderControl');
+      if (nav && !nav.disabled) { st.base = addM(st.base, nav.getAttribute('data-direction') === 'next' ? 1 : -1); renderCal(cal, st); return; }
+      var b = e.target.closest('[data-proto-day]'); if (!b || b.disabled) return;
+      var dd = new Date(+b.getAttribute('data-proto-day'));
+      inp.value = /\//.test(inp.getAttribute('placeholder') || '') && !/[A-Za-z]/.test(inp.value) && inp.value
+        ? ('0' + dd.getDate()).slice(-2) + '/' + ('0' + (dd.getMonth() + 1)).slice(-2) + '/' + dd.getFullYear() : fmt(dd);
+      closePop();
+    });
+  }
+
+  /* ---------------- SegmentedControl ---------------- */
+  function segMove(root) {
+    var ind = root.querySelector(':scope > .mantine-SegmentedControl-indicator');
+    var act = root.querySelector(':scope > .mantine-SegmentedControl-control[data-active]');
+    if (!ind || !act) return;
+    ind.style.width = act.offsetWidth + 'px'; ind.style.height = act.offsetHeight + 'px';
+    ind.style.transform = 'translateY(' + act.offsetTop + 'px) translateX(' + act.offsetLeft + 'px)';
+    root.setAttribute('data-proto-seg-moved', '');
+  }
+  function segSet(root, input) {
+    root.querySelectorAll(':scope > .mantine-SegmentedControl-control').forEach(function (c) {
+      var on = c.contains(input); attr(c, 'data-active', on);
+      var l = c.querySelector('label'); if (l) attr(l, 'data-active', on);
+      var i = c.querySelector('input'); if (i) i.checked = on;
+    });
+    segMove(root);
+  }
+  function setView(v, save) {
+    if (v === 'card') document.body.setAttribute('data-proto-view', 'card'); else document.body.removeAttribute('data-proto-view');
+    document.querySelectorAll('[class*="DataToolbar-module__"][class*="__viewRoot"]').forEach(function (root) {
+      var i = root.querySelector('input[value="' + (v === 'card' ? 'card' : 'table') + '"]'); if (i && !i.checked) segSet(root, i);
+    });
+    if (save) try { sessionStorage.setItem('proto-view', v); } catch (e) {}
+    window.dispatchEvent(new Event('resize'));
+  }
+  document.addEventListener('change', function (e) {
+    var i = e.target;
+    if (i.classList && i.classList.contains('mantine-SegmentedControl-input')) {
+      var root = i.closest('.mantine-SegmentedControl-root'); segSet(root, i);
+      if (/__viewRoot/.test(root.className)) setView(i.value, true);
+    }
+  });
+  window.addEventListener('resize', function () {
+    document.querySelectorAll('[data-proto-seg-moved]').forEach(segMove);
+    if (POP) closePop();
+  });
+
+  /* ---------------- klik ---------------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (POP && !POP.el.contains(t) && t !== POP.anchor && !(POP.root && POP.root.contains(t))) closePop();
+    var dr = t.closest('[data-proto-daterange]');
+    if (dr) { e.preventDefault(); drOpen(dr); return; }
+    var di = t.closest('.mantine-DateInput-root input, .mantine-DatePickerInput-root input, .mantine-DateInput-root button, .mantine-DatePickerInput-root button');
+    if (di) {
+      var inp = di.tagName === 'INPUT' ? di : di.closest('[class*="InputWrapper-root"]').querySelector('input');
+      if (inp && !inp.disabled) {
+        e.preventDefault();
+        if (/[–]/.test(inp.value || '') || /[–]/.test(inp.getAttribute('placeholder') || '')) drOpen(inp); else openDate(inp);
+      }
+      return;
+    }
+    var sel = t.closest('.mantine-Select-root');
+    if (sel && (t.closest('input') || t.closest('.mantine-Select-section'))) { e.preventDefault(); openSelect(sel); return; }
+    if (DR && DR.modal.contains(t)) {
+      var p = t.closest('[data-proto-dr-preset]');
+      if (p) {
+        e.preventDefault();
+        var name = p.getAttribute('data-proto-dr-preset'), r = preset(name);
+        DR.preset = name; if (r) { DR.start = r[0]; DR.end = r[1]; DR.base = addM(DR.end, -(DR.cols - 1)); }
+        drSync(); return;
+      }
+      var nav = t.closest('.mantine-DatePicker-calendarHeaderControl');
+      if (nav && !nav.disabled) { DR.base = addM(DR.base, nav.getAttribute('data-direction') === 'next' ? 1 : -1); drSync(); return; }
+      var b = t.closest('[data-proto-day]');
+      if (b && !b.disabled) {
+        var d = new Date(+b.getAttribute('data-proto-day'));
+        if (!DR.start || DR.end) { DR.start = d; DR.end = null; }
+        else if (d < DR.start) { DR.end = DR.start; DR.start = d; }
+        else DR.end = d;
+        DR.preset = DR.end ? (drMatch() || 'Kustom') : 'Kustom';
+        var keep = DR.base; drSync(); DR.base = keep; return;
+      }
+      if (t.closest('[data-proto-dr-apply]')) { e.preventDefault(); drApply(); return; }
+    }
+    var rm = t.closest('.mantine-Pill-remove');
+    if (rm) {
+      var row = rm.closest('.mantine-Group-root'); rm.closest('.mantine-Pill-root').remove();
+      if (row && !row.querySelector('.mantine-Pill-root')) row.hidden = true;
+      return;
+    }
+    var bt = t.closest('button');
+    if (bt && /^\s*Reset filter\s*$/.test(bt.textContent) && bt.parentElement && bt.parentElement.querySelector('.mantine-Pill-root')) {
+      bt.parentElement.hidden = true; return;
+    }
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
+  window.addEventListener('scroll', function () { if (POP) place(POP.el, POP.anchor); }, true);
+
+  var v = null; try { v = sessionStorage.getItem('proto-view'); } catch (e) {}
+  if (v === 'card' && document.querySelector('[data-proto-view="cards"]')) setView('card', false);
+})();
+</script>
+"""
+
+
+def _daterange_overlays():
+    """Dialog DateRangePicker desktop (preset kiri + 2 bulan) dan sheet HP (chip + 1 bulan) dari katalog, dengan isi kalender
+    dikosongkan (digambar CONTROLS_JS) supaya ringan. Disisipkan page() saat ada tombol periode atau DateInput."""
+    out = ''
+    tpl = None
+    for prefix, id_ in (('DateRangePicker dialog desktop', 'proto-periode'), ('DateRangePicker sheet HP', 'proto-periode-hp')):
+        h = _cat(prefix)
+        h = re.sub(r'data-proto-modal="[^"]*"', f'data-proto-modal="{id_}"', h, count=1)
+        if tpl is None:
+            for m in re.finditer(r'<td class="[^"]*mantine-DatePicker-monthCell[^"]*"[^>]*>\s*<button[^>]*>[^<]*</button>\s*</td>', h):
+                if not re.search(r'data-(weekend|selected|in-range|disabled|hidden|outside)', m.group(0)):
+                    tpl = re.sub(r' data-autofocus="true"', '', m.group(0)); break
+        h = re.sub(r'(<tbody class="mantine-DatePicker-monthTbody"[^>]*>).*?(</tbody>)', r'\1\2', h, flags=re.S)
+        h = re.sub(r'(class="m_30b26e33 mantine-DatePicker-levelsGroup")', r'\1 data-proto-cal=""', h)
+        h = re.sub(r' data-active="true"', '', h)
+        h = re.sub(r'<p ([^>]*aria-live="polite")', r'<p data-proto-dr-summary="" \1', h, count=1)
+        for lab in ('Batal', 'Terapkan'):
+            i = h.rfind(f'mantine-Button-label">{lab}<')
+            j = h.rfind('<button', 0, i)
+            h = h[:j] + ('<button data-proto-close=""' if lab == 'Batal' else '<button data-proto-dr-apply=""') + h[j + 7:]
+        def nl(m):
+            b = m.group(0); lab = re.search(r'mantine-NavLink-label">([^<]*)<', b).group(1)
+            b = b.replace('<button', f'<button data-proto-dr-preset="{lab}"', 1)
+            chk = ('<span class="m_690090b5 mantine-NavLink-section proto-nl-check" data-position="right" hidden>' + _svg16('check') + '</span>')
+            return b[:-len('</button>')] + chk + '</button>'
+        h = re.sub(r'<button[^>]*mantine-NavLink-root.*?</button>', nl, h, flags=re.S)
+        def ch(m):
+            b = m.group(0); lab = re.search(r'<span>([^<]*)</span></label>', b)
+            b = re.sub(r' checked=""', '', b).replace(' data-checked="true"', '')
+            return b.replace('<div class="m_f59ffda3', f'<div data-proto-dr-preset="{lab.group(1) if lab else ""}" class="m_f59ffda3', 1)
+        h = re.sub(r'<div class="m_f59ffda3 mantine-Chip-root".*?</label></div>', ch, h, flags=re.S)
+        out += h
+    return out + f'<template id="proto-day-tpl">{tpl}</template>'
+
+
 def page(title, active, main, overlays=''):
     """Halaman lengkap: shell asli + main. active = label menu navbar (lihat new_page.py)."""
     sys.path.insert(0, str(ROOT / 'scripts'))
@@ -1287,9 +1777,16 @@ def page(title, active, main, overlays=''):
     script = L[L.find('\n<script>'):]
     if 'data-proto-bulk-on' in main:
         script = script.replace('</body>', BULK_JS + '</body>', 1) if '</body>' in script else script + BULK_JS
+    if 'TableScroll-module__' in main + overlays:
+        script = script.replace('</body>', TABLE_SCROLL_JS + '</body>', 1) if '</body>' in script else script + TABLE_SCROLL_JS
+    # v1.5.0: kontrol interaktif (Select, Segmented, Tampilan tabel/kartu, periode, DateInput, chip filter)
+    if ('data-proto-daterange' in main + overlays or 'mantine-DateInput-root' in main + overlays) and 'proto-periode' not in overlays:
+        overlays += _daterange_overlays()
+    script = script.replace('</body>', CONTROLS_JS + '</body>', 1) if '</body>' in script else script + CONTROLS_JS
     html = pre + '\n<!-- ISI HALAMAN -->\n' + main_open + main + '</main>\n</div>\n' + overlays + script
     html = re.sub(r'<title>.*?</title>', f'<title>{title} | Exodus</title>', html, count=1)
     html = html.replace('<!-- ISI HALAMAN -->\n<!-- ISI HALAMAN -->', '<!-- ISI HALAMAN -->')
+    html = _apply_skeleton(html)
     return set_active(html, active)
 
 
@@ -1343,6 +1840,25 @@ MOBILE_CSS = """
 .mantine-TableScrollContainer-scrollContainer > .mantine-ScrollArea-viewport { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.25) transparent; }
 .mantine-TableScrollContainer-scrollContainer > .mantine-ScrollArea-viewport::-webkit-scrollbar { display: block; height: 6px; }
 .mantine-TableScrollContainer-scrollContainer > .mantine-ScrollArea-viewport::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.25); border-radius: 3px; }
+/* Di dalam TableScroll (v1.5.0) tepi akhir sudah ditandai bayangan komponen; pudar kit dimatikan supaya tidak dobel. */
+[class^="TableScroll-module__"][class$="__root"] .mantine-ScrollArea-viewport, [class^="TableScroll-module__"][class$="__root"] .mantine-TableScrollContainer-scrollContainer { mask-image: none !important; animation: none !important; }
+/* Scrollbar TableScroll selalu tampil (repo: Table.ScrollContainer type="always"). */
+[class^="TableScroll-module__"][class$="__root"] .mantine-TableScrollContainer-scrollContainer { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.25) transparent; }
+/* v1.5.0 Tampilan kartu di desktop (DataToolbar viewRoot): sembunyikan tabel, tampilkan DataCardGrid */
+@media (min-width: 48em) {
+  body[data-proto-view="card"] [data-proto-view="table"] { display: none !important; }
+  body[data-proto-view="card"] [data-proto-view="cards"].mantine-hidden-from-sm { display: block !important; }
+}
+.mantine-Select-root .mantine-Input-input, .mantine-DateInput-root .mantine-Input-input { cursor: pointer; }
+/* Scrollbar dropdown Select setipis ScrollArea Combobox Mantine (4px, tanpa panah) */
+/* scrollbar-color tema di <html> ikut diwarisi dan mematikan ::-webkit-scrollbar di Chrome, jadi kembalikan ke auto */
+.mantine-Select-dropdown .mantine-Select-options { scrollbar-color: auto; scrollbar-width: auto; }
+.mantine-Select-dropdown .mantine-Select-options::-webkit-scrollbar { width: 4px; height: 4px; }
+.mantine-Select-dropdown .mantine-Select-options::-webkit-scrollbar-button { display: none; height: 0; }
+.mantine-Select-dropdown .mantine-Select-options::-webkit-scrollbar-track { background: transparent; }
+.mantine-Select-dropdown .mantine-Select-options::-webkit-scrollbar-thumb { background: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3)); border-radius: 4px; }
+@supports not selector(::-webkit-scrollbar) { .mantine-Select-dropdown .mantine-Select-options { scrollbar-width: thin; } }
+.mantine-DateInput-dropdown .mantine-DatePicker-levelsGroup { width: max-content; }
 @property --proto-table-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @keyframes proto-table-fade { 0% { --proto-table-fade-end: 2.5rem; } 85% { --proto-table-fade-end: 2.5rem; } 100% { --proto-table-fade-end: 0px; } }
 @supports (animation-timeline: scroll()) {
@@ -1353,13 +1869,21 @@ MOBILE_CSS = """
 """
 
 
-def bundle(outdir, pages, light=True, preview=True, mobile_width=390, desktop_width=1440):
+def bundle(outdir, pages, light=True, preview=True, mobile_width=390, desktop_width=1440, menu=None, search=None, flow=None):
     """Satu prototype multi-halaman = satu artifact. pages: {'index.html': (title, active, main, overlays), 'detail.html': (...)}.
     Antarhalaman dihubungkan dengan href relatif (link/table/header/button). Menulis semua halaman + assets/exodus-mantine.css
     bersama (dengan kunci light mode), menjalankan cek, lalu mencetak daftar file untuk publish_files.
     preview=True (default): halaman app ditaruh di app/, dan index.html di akar menjadi pratinjau dengan toggle
     Desktop / Mobile / Keduanya (iframe 1440 px dan bingkai HP 390 px, navigasi di satu layar ikut ke layar lain).
-    preview=False: halaman app langsung di akar seperti dulu."""
+    preview=False: halaman app langsung di akar seperti dulu.
+    menu: navigasi antar-menu/sub-halaman modul di bilah pratinjau (di luar kanvas app), mis. sub-menu PSSP:
+    [('Pengajuan', 'index.html', ['index', 'buat', 'detail-']), ('Kebutuhan', 'kebutuhan.html'), ...]. Elemen ketiga = awalan
+    nama file yang menandai menu aktif (default: nama file tanpa .html). Jangan menaruh navigasi prototipe di dalam halaman.
+    search: isi meta claude:search pratinjau (2–4 kalimat); default dibuat dari judul.
+    flow: isi dropdown halaman di pratinjau = daftar flow case, bukan semua file. [(label, file)] atau
+    [(grup, label, file)], mis. [('Pengajuan', 'Daftar', 'index.html'), ('Pengajuan', 'Detail · menunggu NSM', 'detail-menunggu-nsm.html')].
+    Halaman lain (sub-tab, varian kondisi) tetap bisa dibuka dari kanvas tapi tidak tampil di dropdown.
+    Tanpa flow: semua halaman kecuali varian kondisi (<nama>-memuat.html, dst.)."""
     import shutil, subprocess, json
     root = Path(outdir)
     out = root / 'app' if preview else root
@@ -1392,8 +1916,29 @@ def bundle(outdir, pages, light=True, preview=True, mobile_width=390, desktop_wi
     if preview:
         v = (ROOT / 'assets' / 'preview.html').read_text(encoding='utf-8')
         import json as _j
-        plist = [{'f': n, 't': (sp if isinstance(sp, str) else sp[0])} for n, sp in pages.items()]
+        sfx = tuple(f'-{k}.html' for k in STATE_LABELS)
+        if flow:
+            fl = [(f[0], f[1], f[2]) if len(f) == 3 else (None, f[0], f[1]) for f in flow]
+            for _, _, fn in fl:
+                assert fn in names, f'flow: {fn} tidak ada di bundle'
+            seen = {fn for _, _, fn in fl}
+            plist = [{'f': fn, 't': lab, 'g': g} for g, lab, fn in fl]
+            plist += [{'f': n, 't': (sp if isinstance(sp, str) else sp[0]), 'h': 1} for n, sp in pages.items() if n not in seen]
+        else:
+            plist = [{'f': n, 't': (sp if isinstance(sp, str) else sp[0]), **({'h': 1} if n.endswith(sfx) else {})} for n, sp in pages.items()]
+        if len([x for x in plist if not x.get('h')]) > 25:
+            print(f'PERINGATAN: dropdown pratinjau berisi {len([x for x in plist if not x.get("h")])} halaman. Buat detail per case alur, bukan per baris, dan isi bundle(flow=[...]) (SKILL.md langkah 3).')
         v = v.replace('{{PAGES}}', _j.dumps(plist, ensure_ascii=False).replace('</', '<\\/'))
+        mitems = [(m[0], m[1], list(m[2]) if len(m) > 2 else [m[1][:-5]]) for m in (menu or [])]
+        for _, h, _p in mitems:
+            assert h in names, f'menu: {h} tidak ada di bundle'
+        mhtml = ('<div class="ctl"><span class="ctl-l" id="l-menu">Menu</span><div class="seg menu" role="group" aria-labelledby="l-menu">'
+                 + ''.join(f'<button type="button" data-go="{h}">{_esc(l)}</button>' for l, h, _p in mitems) + '</div></div>\n  ') if mitems else ''
+        v = v.replace('{{MENU}}', mhtml).replace('{{MENUJS}}', _j.dumps([[l, h, pr] for l, h, pr in mitems], ensure_ascii=False).replace('</', '<\\/'))
+        srch = search or (f'Prototype klik-able {first_title} di Exodus (aplikasi sales Pharos), dirakit dengan design system Pharos (Mantine). '
+                          'Bilah pratinjau berisi pindah tampilan desktop 1440 px dan mobile 390 px serta daftar halaman. Tampilan aplikasi web internal dengan sidebar, tabel, dan dialog.')
+        v = v.replace('{{SEARCH}}', _esc(srch))
+        v = v.replace('{{STATES}}', _j.dumps(list(STATE_LABELS.items()), ensure_ascii=False))
         v = v.replace('{{TITLE}}', first_title).replace('{{DW}}', str(desktop_width)).replace('{{MW}}', str(mobile_width)).replace('{{MH}}', '844')
         (root / 'index.html').write_text(v, encoding='utf-8')
         files.insert(0, {'as': 'index.html', 'path': str((root / 'index.html').resolve())})
